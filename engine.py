@@ -70,6 +70,8 @@ def offline_plan(q):
         "report_status":"我的.{0,6}报告|报告.*(出来|出具|状态|出了吗)|查.{0,3}报告|R001"
     }
     names=[n for n,r in rules.items() if re.search(r,q)]
+    if "navigate" in names and "search_knowledge" in names and not any(k in q for k in svc.PLACES):
+        names.remove("navigate")
     if "available_slots" in names and re.search("挂号.{0,4}(带什么|材料|流程)",q) and not re.search("有号|余号|号源|排班|出诊",q):
         names.remove("available_slots")
     return names or ["search_knowledge"]
@@ -111,15 +113,22 @@ class Assistant:
                 plan=offline_plan(q)
                 if args["day"] and args["dept"] and re.fullmatch("那?(今天|明天|后天)[呢吗？? ]*",q):
                     plan=["available_slots"]
-                if self.llm:
+                if re.search("停车|餐厅|食堂|菜单|天气|住宿",q):
+                    plan=[]
+                if self.llm and plan:
                     try:
                         prompt='为每项诉求选工具，按执行顺序列出名称，不遗漏。仅返回 {"tools":["名称"]}。'
                         candidate=self.llm(prompt+json.dumps([TOOLS,args,q],ensure_ascii=False))
                         names=candidate["tools"]
                         if isinstance(names,list) and names and all(isinstance(n,str) and n in TOOLS for n in names):
                             # 身份类工具还须具备用户本轮的明确查询意图。
-                            plan=list(dict.fromkeys(n for n in names if n not in ("visit_card","report_status") or n in plan))
-                            trace["planner"]=plan
+                            trace["planner"]=names
+                            private=[n for n in plan if n in ("visit_card","report_status")]
+                            public=[n for n in names if n not in ("visit_card","report_status")]
+                            if private and not set(plan)-set(private):
+                                plan=private
+                            else:
+                                plan=list(dict.fromkeys(public+private)) or plan
                     except (KeyError,ValueError,TypeError,RuntimeError):
                         trace["planner"]="降级"
                 trace["intent"]="报告查询" if "report_status" in plan else (
@@ -145,7 +154,8 @@ class Assistant:
                                 pass
                         rows=rows[:1] or [{"text":NO_EVIDENCE}]
                     for row in rows:
-                        if row not in results:results.append(row)
+                        if not any(r["text"]==row["text"] for r in results):
+                            results.append(row)
                     trace["calls"].append({"tool":name,"params":args if name=="available_slots" else
                         {"authorized":bool(authorized)} if name in ("visit_card","report_status") else
                         {"target":args["dept"] or "公开服务"},"result":[x.get("id","业务结果") for x in rows]})
