@@ -4,7 +4,7 @@ RUN adduser -D -u 10001 guide && mkdir /app/state && chown guide:guide /app/stat
 COPY *.py ./
 COPY web/ ./web/
 COPY data/ ./data/
-COPY tests/questions.tsv ./tests/
+COPY tests/*.tsv ./tests/
 RUN mkdir /app/evidence && chown guide:guide /app/evidence
 ENV HOST=0.0.0.0 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 USER guide

@@ -1,5 +1,5 @@
 """Read-only tools. Every card, slot and report is a synthetic fixture."""
-from datetime import date, timedelta
+from datetime import datetime, timedelta, timezone
 from contextlib import closing
 import sqlite3
 from retrieval import STATE, FAQ
@@ -46,7 +46,7 @@ def department_info(question):
         {"text":"请先核对复诊单上标注的科室。若没有明确科室，请向导诊台咨询。"}]
 
 
-def available_slots(dept, day):
+def available_slots(dept, day, period=""):
     if not dept or not day:
         return [{"text":"查询模拟号源还需要" + ("科室名称" if not dept else "日期（今天或明天）")+"。"}]
     if day not in ("今天","明天"):
@@ -55,10 +55,13 @@ def available_slots(dept, day):
     with closing(sqlite3.connect(STATE/"demo.db")) as db:
         rows = db.execute("SELECT period,left_count FROM slots WHERE dept=? AND offset_days=? ORDER BY period",
                           (dept,offset)).fetchall()
+    if period:
+        rows=[row for row in rows if row[0]==period]
     if not rows:
-        return [{"text":f"演示数据中没有{dept}{day}的排班，不能据此判断停诊。"}]
+        return [{"text":f"演示数据中没有{dept}{day}{period}的排班，不能据此判断停诊。"}]
     parts = [period + (f"余 {n} 个号" if n else "已约满") for period,n in rows]
-    return [{"text":f"【演示号源】{dept} {date.today()+timedelta(days=offset)}，"+"，".join(parts)+"。"}]
+    today=datetime.now(timezone(timedelta(hours=8))).date()
+    return [{"text":f"【演示号源】{dept} {today+timedelta(days=offset)}，"+"，".join(parts)+"。"}]
 
 
 def private_record(tool, authorized):

@@ -29,7 +29,7 @@ form.onsubmit=async e=>{
   e.preventDefault();
   const q=$('query').value.trim();
   if(!q||busy)return;
-  busy=$('send').disabled=$('auth').disabled=true;
+  busy=$('send').disabled=$('auth').disabled=$('reset').disabled=true;
   $('intro').hidden=true;
   $('query').value='';
   make('div',q,box).className='ask';
@@ -58,11 +58,12 @@ form.onsubmit=async e=>{
     const trace=make('details','',answer);
     make('summary','查看本次查询过程',trace);
     make('div',data.trace.mode+' · '+data.trace.intent+' · '+data.trace.id,trace);
-    for(const c of data.trace.calls)make('div',c.tool+'  '+JSON.stringify(c.params)+' → '+c.result.join('、'),trace);
+    if(Array.isArray(data.trace.planner))make('div','模型建议 '+data.trace.planner.join(' → '),trace);
+    for(const c of data.trace.calls)make('div',c.tool+'  '+JSON.stringify(c.params)+' → '+c.result.join('、')+(c.attempts>1?'（已重试）':''),trace);
     if(data.trace.retrieved)make('div','召回分数 '+data.trace.retrieved.map(r=>r.join(' ')).join(' / '),trace);
-    for(const h of data.trace.evidence||[])make('div','['+h.id+'] '+h.text,trace);
+    for(const h of data.trace.evidence||[])make('div','['+h.id+'] 重排 '+h.rerank+' · '+h.text,trace);
     if(data.trace.extract)make('div','模型摘录 '+data.trace.extract.text,trace);
     if(data.trace.extract_status)make('div',data.trace.extract_status,trace);
   }catch{answer.textContent='暂时无法查询，请稍后重试。';}
-  finally{busy=$('send').disabled=$('auth').disabled=false;box.scrollTop=box.scrollHeight;$('query').focus();}
+  finally{busy=$('send').disabled=$('auth').disabled=$('reset').disabled=false;box.scrollTop=box.scrollHeight;$('query').focus();}
 };

@@ -7,7 +7,7 @@ ENV USE_FAISS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 COPY *.py ./
 COPY web/ ./web/
 COPY data/ ./data/
-COPY tests/questions.tsv ./tests/
+COPY tests/*.tsv ./tests/
 RUN mkdir /app/evidence && chown guide:guide /app/evidence
 ENV HOST=0.0.0.0 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 USER guide
