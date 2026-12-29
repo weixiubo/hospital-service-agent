@@ -1,5 +1,6 @@
 """Read-only tools. Every card, slot and report is a synthetic fixture."""
 from datetime import date, timedelta
+from contextlib import closing
 import sqlite3
 from retrieval import STATE, DOCS, HOST
 
@@ -9,7 +10,7 @@ DEPTS = {"放射科":("门诊放射科与放射介入门诊的位置不同，请
 
 
 def init():
-    with sqlite3.connect(STATE/"demo.db") as db:
+    with closing(sqlite3.connect(STATE/"demo.db")) as db:
         db.executescript("""
         CREATE TABLE IF NOT EXISTS cards(id TEXT PRIMARY KEY, label TEXT);
         CREATE TABLE IF NOT EXISTS reports(owner TEXT, code TEXT PRIMARY KEY, item TEXT, status TEXT);
@@ -47,7 +48,7 @@ def available_slots(dept, day):
     if day not in ("今天","明天"):
         return [{"text":"演示号源只覆盖今天和明天，请换一个日期。"}]
     offset = int(day=="明天")
-    with sqlite3.connect(STATE/"demo.db") as db:
+    with closing(sqlite3.connect(STATE/"demo.db")) as db:
         rows = db.execute("SELECT period,left_count FROM slots WHERE dept=? AND offset_days=? ORDER BY period",
                           (dept,offset)).fetchall()
     if not rows:
@@ -59,7 +60,7 @@ def available_slots(dept, day):
 def private_record(tool, authorized):
     if not authorized:
         return [{"text":"请先在页面上开启本人演示授权。无需输入姓名、证件号码或病历号。"}]
-    with sqlite3.connect(STATE/"demo.db") as db:
+    with closing(sqlite3.connect(STATE/"demo.db")) as db:
         if tool=="visit_card":
             row=db.execute("SELECT label FROM cards WHERE id=?",("D001",)).fetchone()
             return [{"text":"【演示数据】"+row[0]+"，已建档。"}]
