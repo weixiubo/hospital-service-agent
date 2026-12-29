@@ -161,6 +161,9 @@ class Assistant:
                                 if "available_slots" not in plan and "available_slots" in public and not re.search("号源|排班|有号|能挂|出诊",q):
                                     public.remove("available_slots")
                                 public=[n for n in public if n!="navigate" or any(k in q+args["dept"] for k in svc.PLACES)]
+                                location_only = re.search("窗口|几楼|几层|地点|路线|怎么走",q) and not re.search("介绍|方向|擅长|项目|看什么|挂哪|负责|业务",q)
+                                if "department_info" not in plan and (not args["dept"] or location_only):
+                                    public=[n for n in public if n!="department_info"]
                                 plan=list(dict.fromkeys(public+plan))
                     except (KeyError,ValueError,TypeError,RuntimeError):
                         trace["planner"]="降级"
@@ -216,12 +219,16 @@ class Assistant:
                 if all(r["text"]==NO_EVIDENCE for r in results):trace["intent"]="范围外"
                 history.append(dict(args,slots="available_slots" in plan))
             if not stopped and not plan:trace["intent"]="闲聊与越界"
+            notice="仅作办事指引，不构成诊疗建议。"
+            if re.search("号源|余号|余 [0-9]|收费|费用|价格|缴费|医保|报销|付费|已约满",q+" "+" ".join(r["text"] for r in results)):
+                notice="号源与费用仅为演示数据，请以院方实际办理为准。"+notice
+            trace["notice"]=notice
             trace["output"]=[r["text"] for r in results]
             if isinstance(self.llm,Online):
                 trace["usage"]=list(self.llm.usage)
             with (STATE/"trace.jsonl").open("a",encoding="utf8") as f:
                 f.write(json.dumps(trace,ensure_ascii=False)+"\n")
-            return {"items":results,"trace":trace}
+            return {"items":results,"notice":notice,"trace":trace}
 
     def invoke(self,name,q,args,authorized):
         if name=="search_knowledge":return self.index.search(q)

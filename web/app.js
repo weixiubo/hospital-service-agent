@@ -54,6 +54,7 @@ form.onsubmit=async e=>{
         link.href=row.url;link.target='_blank';link.rel='noopener noreferrer';
       }
     }
+    make('small',data.notice,answer);
     const trace=make('details','',answer);
     make('summary','查看本次查询过程',trace);
     make('div',data.trace.mode+' · '+data.trace.intent+' · '+data.trace.id,trace);
