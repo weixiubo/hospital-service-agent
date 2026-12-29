@@ -18,22 +18,43 @@ def terms(s):
     return Counter(word[i:i+n] for word in runs for n in (1, 2) for i in range(len(word)-n+1))
 
 
+FAQ = json.loads((ROOT/"data/faq.json").read_text(encoding="utf-8"))
+
+
+def digest():
+    import hashlib
+    return hashlib.sha256((ROOT/"data/faq.json").read_bytes()).hexdigest()
+
+
+def vector(counts, idf):
+    v={k:n*idf[k] for k,n in counts.items() if k in idf}
+    norm=sqrt(sum(x*x for x in v.values())) or 1
+    return {k:x/norm for k,x in v.items()}
+
+
+def matrix(keys):
+    counts=[terms(FAQ[k]["question"]*3+" "+FAQ[k]["section"]+" "+FAQ[k]["text"]) for k in keys]
+    df=Counter(t for row in counts for t in row)
+    idf={k:1+log((len(keys)+1)/(n+1)) for k,n in df.items()}
+    return idf,[vector(c,idf) for c in counts]
+
+
+def dot(a,b):
+    return sum(x*y for x,y in zip(a,b))
+
+
 class Index:
     def __init__(self):
-        self.keys = list(DOCS)
-        texts = [" ".join([t, w, w, a]) for t, _, _, w, a in DOCS.values()]
-        counts = [terms(x) for x in texts]
-        df = Counter(t for row in counts for t in row)
-        self.idf = {k: 1 + log((len(texts)+1)/(v+1)) for k, v in df.items()}
-        self.sparse = [self.vector(c) for c in counts]
-        self.collection = None
+        self.keys=list(FAQ)
+        self.idf,self.sparse=matrix(self.keys)
+        self.collection=None
+        self.lsa=None
         if os.getenv("BGE_PATH"):
-            self.build_dense(texts)
-
-    def vector(self, counts):
-        v = {k: n*self.idf[k] for k, n in counts.items() if k in self.idf}
-        norm = sqrt(sum(x*x for x in v.values())) or 1
-        return {k: val/norm for k, val in v.items()}
+            self.build_dense([r["question"]+" "+r["text"] for r in FAQ.values()])
+        elif (ROOT/"data/lsa.json").exists():
+            data=json.loads((ROOT/"data/lsa.json").read_text())
+            if data["version"]==digest():
+                self.lsa=data
 
     def build_dense(self, texts):
         import hashlib
@@ -53,23 +74,29 @@ class Index:
             batch = [texts[i] for i in changed]
             vecs = self.encoder.encode(batch, normalize_embeddings=True, show_progress_bar=False)
             self.collection.upsert(ids=keys, documents=batch, embeddings=vecs.tolist(),
-                                   metadatas=[{"version":stamps[k],"url":HOST+DOCS[k][2]} for k in keys])
+                                   metadatas=[{"version":stamps[k],"url":FAQ[k]["url"]} for k in keys])
         stale = set(seen) - set(self.keys)
         if stale:
             self.collection.delete(ids=list(stale))
 
-    def search(self, question):
-        query = self.vector(terms(question))
-        scores = {k: sum(v*doc.get(t,0) for t,v in query.items()) for k,doc in zip(self.keys,self.sparse)}
-        if self.collection is not None:
-            v = self.encoder.encode(["为这个句子生成表示以用于检索相关文章："+question],
-                                    normalize_embeddings=True, show_progress_bar=False)
-            res = self.collection.query(query_embeddings=v.tolist(), n_results=len(DOCS),include=["distances"])
-            for k,d in zip(res["ids"][0],res["distances"][0]):
-                scores[k] = .55*scores[k] + .45*max(0,min(1,(1-d-.6)/.4))
-        result = []
-        for k,score in sorted(scores.items(), key=lambda kv: -kv[1])[:3]:
-            title, section, path, keywords, text = DOCS[k]
-            if score >= .18 and any(w in question for w in keywords.split()):
-                result.append(dict(id=k,title=title,section=section,url=HOST+path,text=text,score=round(score,4)))
-        return result
+    def search(self,question,mode="hybrid"):
+        q=vector(terms(question),self.idf)
+        lexical=[sum(w*d.get(t,0) for t,w in q.items()) for d in self.sparse]
+        scores=lexical
+        if mode!="sparse" and self.collection is not None:
+            v=self.encoder.encode(["为这个句子生成表示以用于检索相关文章："+question],
+                                  normalize_embeddings=True,show_progress_bar=False)
+            res=self.collection.query(query_embeddings=v.tolist(), n_results=len(FAQ),include=["distances"])
+            sims={k:1-d for k,d in zip(res["ids"][0],res["distances"][0])}
+            dense=[max(0,min(1,(sims[k]-.60)/.40)) for k in self.keys]
+            scores=[.50*a+.50*b for a,b in zip(lexical,dense)] if mode=="hybrid" else dense
+        elif mode!="sparse" and self.lsa:
+            u=[dot(col,lexical) for col in zip(*self.lsa["projection"])]
+            dense=[dot(u,v)/max(sqrt(dot(u,u)*dot(v,v)),1e-8) for v in self.lsa["vectors"]]
+            scores=[.70*a+.30*b for a,b in zip(lexical,dense)]
+        out=[]
+        for i in sorted(range(len(scores)),key=scores.__getitem__,reverse=True)[:3]:
+            key=self.keys[i]
+            if scores[i]>=.18:
+                out.append(dict(FAQ[key],id=key,score=round(scores[i],4)))
+        return out

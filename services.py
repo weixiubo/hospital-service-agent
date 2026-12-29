@@ -2,11 +2,15 @@
 from datetime import date, timedelta
 from contextlib import closing
 import sqlite3
-from retrieval import STATE, DOCS, HOST
+from retrieval import STATE, FAQ
 
-PLACES = {"放射科":"G02","病案科":"G12","病理科":"G13","轮椅":"G09","预约中心":"G03","东单站":"G01"}
-DEPTS = {"放射科":("门诊放射科与放射介入门诊的位置不同，请按检查单上的项目确认。","G02"),
-         "病理科":("办理外院病理切片会诊时，先核对原报告和相应切片。","G13")}
+PLACES = {"放射介入":"S03-02-1", "放射科":"S03-01-1","病理科":"S01-22-1",
+          "共享轮椅":"S01-24-1","轮椅":"S01-24-1","检查预约中心":"S01-14-1",
+          "东单站":"S02-02-1","地铁":"S02-02-1","国际医疗部":"S22-01-1",
+          "儿童体检":"S09-02-1","罕见病联合门诊":"S11-01-1","中草药房":"S01-16-1",
+          "陪老人":"S01-24-1","带老人":"S01-24-1","老年人":"S04-01-1"}
+DEPARTMENTS={v["section"]:k for k,v in reversed(list(FAQ.items())) if int(k[1:3])>=24}
+DEPARTMENTS["呼吸内科"]="S24-01-1"
 
 
 def init():
@@ -23,23 +27,23 @@ def init():
         """)
 
 
-def source(k, text=None):
-    title,section,path,_,body = DOCS[k]
-    return dict(id=k,title=title,section=section,url=HOST+path,text=text or body)
+def source(k):
+    return dict(FAQ[k],id=k)
 
 
 def navigate(question):
-    found = [source(k) for term,k in PLACES.items() if term in question]
+    found = [source(k) for term,k in PLACES.items() if term in question
+             and not (term=="放射科" and "放射介入" in question)]
     if not found:
-        return [{"text":"请补充到达地点，例如门诊放射科、病案科或检查预约中心。"}]
+        return [{"text":"请补充到达地点，例如门诊放射科、儿童体检或检查预约中心。"}]
     if "电梯" in question:
         found.append({"text":"公开资料未注明电梯编号，请按现场标识或咨询服务台。"})
     return found
 
 
 def department_info(question):
-    return [source(k,desc) for name,(desc,k) in DEPTS.items() if name in question] or [
-        {"text":"暂未收录该科室介绍，请核对科室名称。"}]
+    return [source(k) for name,k in DEPARTMENTS.items() if name in question] or [
+        {"text":"请先核对复诊单上标注的科室。若没有明确科室，请向导诊台咨询。"}]
 
 
 def available_slots(dept, day):

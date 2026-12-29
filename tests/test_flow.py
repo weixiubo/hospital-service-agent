@@ -19,12 +19,12 @@ class Flows(unittest.TestCase):
 
     def test_multi(self):
         a=self.ask("明天呼吸内科有号吗？报到带什么证件？")
-        self.assertEqual(a["items"][0]["id"],"G06")
+        self.assertEqual(a["items"][0]["id"],"S01-39-1")
         self.assertIn("余 3 个号",a["items"][1]["text"])
 
     def test_missing_detail(self):
         a=self.ask("门诊放射科怎么走，坐几号电梯？")
-        self.assertIn("B1",a["items"][0]["text"])
+        self.assertIn("地下一层",a["items"][0]["text"])
         self.assertIn("未注明",a["items"][1]["text"])
 
     def test_authorization(self):
@@ -60,7 +60,7 @@ class Flows(unittest.TestCase):
 
     def test_citations(self):
         item=self.ask("纸质影像报告在哪里打印？")["items"][0]
-        self.assertEqual(item["id"],"G05")
+        self.assertEqual(item["id"],"S01-20-1")
         self.assertTrue(item["url"].startswith("https://www.pumch.cn/"))
 
 

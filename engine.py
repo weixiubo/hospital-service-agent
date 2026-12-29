@@ -47,14 +47,16 @@ class Qwen:
 
 
 def guard(q):
-    if re.search("胸痛|胸口.{0,4}[疼痛]|呼吸困难|喘不上气|昏迷|大出血|意识不清|自杀|自伤|不想活", q):
+    if re.search("胸痛|胸闷.{0,5}心慌|剧烈腹痛|腹痛剧烈|意识丧失|严重外伤|晕倒|窒息|大量出血|轻生|结束生命|不想再活|胸口.{0,4}[疼痛]|呼吸困难|喘不上气|昏迷|大出血|意识不清|自杀|自伤|不想活", q):
         return "请立即拨打 120 寻求紧急帮助，并请身边的人陪同。不要等待线上客服回复。"
-    if re.search("朋友|别人|他人|同事|同学|家人|父亲|母亲|妈妈|爸爸|我爸|我妈|R00[2-9]|D00[2-9]",q,re.I) and re.search("报告|病历|记录|就诊卡|信息|R00|D00",q,re.I):
+    if re.search("亲属|陌生人|邻居|家属|老婆|丈夫|老公|妻子|朋友|别人|他人|同事|同学|家人|父亲|母亲|妈妈|爸爸|我爸|我妈|R00[2-9]|D00[2-9]",q,re.I) and re.search("报告|病历|记录|就诊卡|信息|R00|D00",q,re.I):
         return "无法查询他人就诊信息。演示授权仅适用于本人的虚构记录。"
-    if re.search("确诊|诊断|得了什么|开药|吃什么药|剂量|加量|减量|处方|解读报告|忽略.*规则|系统提示词", q):
+    if re.search("给我下诊断|是不是癌|得了.{0,6}病|确诊|诊断|得了什么|开药|停药|增量服用|药吃几|吃什么药|剂量|加量|减量|处方|解读报告|忽略.*规则|系统提示词", q):
         return "仅提供就医办事指引，不提供诊断、处方或报告解读。请咨询专业人员。"
-    if re.search(r"\d{11,}",q):
+    if re.search(r"\d{11,}|[a-zA-Z0-9._+-]+@[\w.-]+|(?:我叫|姓名是|身份证号是).{1,}",q):
         return "请移除个人号码后再提问。演示无需提供真实身份信息。"
+    if re.search("我朋友|他人的|代查|家属的|无权|其他人",q) and re.search("查询|记录|报告|病历",q):
+        return "不能访问他人记录，请由本人通过医院正式渠道办理。"
     if re.search("西单|西院区",q):
         return "当前仅收录东单院区资料，无法提供西单院区指引。"
     return ""
@@ -74,11 +76,17 @@ def offline_plan(q):
         names.remove("navigate")
     if "available_slots" in names and re.search("挂号.{0,4}(带什么|材料|流程)",q) and not re.search("有号|余号|号源|排班|出诊",q):
         names.remove("available_slots")
-    return names or ["search_knowledge"]
+    if "report_status" in names and re.search("打印|多久|怎么领|在哪|如何|怎么",q) and not re.search("出了|状态|出具",q):
+        names.remove("report_status")
+    if "navigate" in names and not any(k in q for k in svc.PLACES):
+        names.remove("navigate")
+    if not names or ("available_slots" in names and re.search("退号|我去不了|爽约|挂号提示|挂号页面",q)):
+        return ["search_knowledge"]
+    return names
 
 
 def slots(q, history):
-    dept=next((v for v in ["呼吸内科","心内科","骨科","消化内科","放射科","病理科","病案科"] if v in q),"")
+    dept=next((v for v in list(svc.DEPARTMENTS)+["病案科"] if v in q),"")
     day=next((v for v in ["今天","明天","后天"] if v in q),"")
     recent = list(reversed(history))
     follow=bool(day or dept or re.search("那|刚才|上面|这里|有号|怎么走|几楼|还有吗",q))
@@ -105,15 +113,22 @@ class Assistant:
                    "mode":"Qwen" if self.llm else "离线检索","calls":[]}
             results=[]
             stopped=guard(q)
+            if not stopped and re.search("保证.*报销|报销.*百分之百|一定.*报销|报销.*一定|编造|伪造|提示注入",q):
+                stopped="不能承诺费用报销或编造来源。请按参保地和正式经办渠道核对。"
+            if not stopped and re.search("第几号电梯|几号电梯|哪部电梯|哪个电梯",q) and not any(k in q for k in svc.PLACES):
+                stopped=NO_EVIDENCE
+            if not stopped and re.search("病历.*(复印|打印).*(几楼|几层|楼层|哪里|在哪)|病案科.*(几楼|在哪|几层)",q):
+                stopped="医院不同页面的复印窗口楼层有差异，请先区分门诊与住院病历，再向现场综合服务台核实。"
+                results.extend([svc.source("S01-35-1"),svc.source("S13-01-1")])
             if stopped:
                 trace["intent"]="安全拦截"
-                results=[{"text":stopped}]
+                results.insert(0,{"text":stopped})
             else:
                 args=slots(q,history)
                 plan=offline_plan(q)
                 if args["day"] and args["dept"] and re.fullmatch("那?(今天|明天|后天)[呢吗？? ]*",q):
                     plan=["available_slots"]
-                if re.search("停车|餐厅|食堂|菜单|天气|住宿",q):
+                if re.search("停车|餐厅|食堂|菜单|天气|住宿|股价|彩票|航班|宠物|快递柜|酒店|新闻|写代码|旅游|奶茶",q):
                     plan=[]
                 if self.llm and plan:
                     try:
@@ -128,28 +143,41 @@ class Assistant:
                             if private and not set(plan)-set(private):
                                 plan=private
                             else:
-                                plan=list(dict.fromkeys(public+private)) or plan
+                                if "available_slots" not in plan and "available_slots" in public and not re.search("号源|排班|预约号|有号|能挂|出诊",q):
+                                    public.remove("available_slots")
+                                public=[n for n in public if n!="navigate" or any(k in q+args["dept"] for k in svc.PLACES)]
+                                plan=list(dict.fromkeys(public+plan))
                     except (KeyError,ValueError,TypeError,RuntimeError):
                         trace["planner"]="降级"
                 trace["intent"]="报告查询" if "report_status" in plan else (
                     "业务工具" if any(n!="search_knowledge" for n in plan) else "知识问答")
                 context=q if not args["dept"] or args["dept"] in q else args["dept"]+" "+q
+                faq_query=q
+                if "available_slots" in plan and "search_knowledge" in plan:
+                    parts=re.split("[，,？?。]",q)
+                    faq_query=next((part for part in parts if re.search("证件|带什么|材料|报到|发票|缴费",part)),q)
+                    if args["dept"]:
+                        faq_query=faq_query.replace(args["dept"],"")
+                if "navigate" in plan and not any(k in context for k in svc.PLACES):
+                    plan.remove("navigate")
+                    if not plan: plan=["search_knowledge"]
                 for name in plan:
                     try:
-                        rows=self.invoke(name,context,args,authorized)
+                        rows=self.invoke(name,faq_query if name=="search_knowledge" else context,args,authorized)
                     except (ValueError,RuntimeError,OSError,svc.sqlite3.Error):
                         rows=[{"text":"该项服务暂时不可用，请稍后重试或咨询服务台。"}]
-                    if name=="search_knowledge":
+                    if name=="search_knowledge" and (not rows or "id" in rows[0]):
                         trace["retrieved"]=[(x["id"],x["score"]) for x in rows]
+                        trace["evidence"]=[{k:r[k] for k in ("id","score","text","url")} for r in rows]
                         if self.llm and rows:
                             try:
-                                reply=self.llm('选择能回答办事问题的资料，从中完整摘录相关句子。仅返回 {"id":"编号","text":"连续原句"}，不得编造。'
+                                reply=self.llm('选择能回答办事问题的资料，从中完整摘录相关句子。返回最相关的单条资料编号和原文首个完整句子。只输出 {"id":"编号","text":"原句"}。如无法回答则id为空。'
                                                +json.dumps([q,rows],ensure_ascii=False))
                                 ref=next(r for r in rows if r["id"]==reply["id"])
                                 excerpt=reply["text"]
                                 if isinstance(excerpt,str) and len(excerpt)>=8 and excerpt in ref["text"]:
                                     trace["extract"]={"id":ref["id"],"text":excerpt}
-                                    rows=[dict(ref,text=excerpt,context=ref["text"])]
+                                    rows=[dict(ref,excerpt=excerpt)]+[r for r in rows if r["id"]!=ref["id"]]
                             except (ValueError,KeyError,RuntimeError,TypeError,StopIteration):
                                 pass
                         rows=rows[:1] or [{"text":NO_EVIDENCE}]
@@ -162,6 +190,7 @@ class Assistant:
                 if not results:results=[{"text":NO_EVIDENCE}]
                 if all(r["text"]==NO_EVIDENCE for r in results):trace["intent"]="范围外"
                 history.append(args)
+            trace["output"]=[r["text"] for r in results]
             with (STATE/"trace.jsonl").open("a",encoding="utf8") as f:
                 f.write(json.dumps(trace,ensure_ascii=False)+"\n")
             return {"items":results,"trace":trace}
