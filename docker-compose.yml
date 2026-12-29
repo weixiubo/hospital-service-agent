@@ -2,7 +2,7 @@ services:
   guide:
     build:
       context: .
-      network: none
+      dockerfile: ${GUIDE_DOCKERFILE:-Dockerfile}
     ports:
       - "127.0.0.1:8016:8016"
     volumes:

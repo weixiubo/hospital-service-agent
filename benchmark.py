@@ -1,15 +1,16 @@
 """端到端测试。排名独立于最终回答；记录自动初筛结果，供逐条复核。"""
 import csv
 import json
+import os
 from pathlib import Path
 from engine import Assistant
 from retrieval import ROOT, FAQ
 
 def run():
     app=Assistant()
-    mode='qwen' if app.llm else 'offline'
-    folder=ROOT/'evidence'
-    folder.mkdir(exist_ok=True)
+    mode='online' if os.getenv('GUIDE_API_KEY') else ('qwen' if app.llm else 'offline')
+    folder=ROOT/'state'/'runs'
+    folder.mkdir(parents=True,exist_ok=True)
     with open(ROOT/'tests/questions.tsv',encoding='utf8') as src:
         cases=list(csv.reader(src,delimiter='\t'))[1:]
     assert len(set(c[1] for c in cases))==40

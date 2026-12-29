@@ -1,0 +1,4 @@
+data/documents/** -text
+data/faq.json -text
+data/lsa.json -text
+*.sh text eol=lf

@@ -27,7 +27,9 @@ class API(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path=="/api/health":
-            return self.reply({"status":"ok","mode":"在线 Qwen" if os.getenv("GUIDE_API_KEY") else "Qwen" if self.server.agent.llm else "离线检索"})
+            index=self.server.agent.index
+            backend="Chroma" if index.collection is not None else "FAISS" if index.faiss_index is not None else "LSA" if index.lsa else "TF-IDF"
+            return self.reply({"status":"ok","index":backend,"mode":"在线 Qwen" if os.getenv("GUIDE_API_KEY") else "Qwen" if self.server.agent.llm else "离线检索"})
         if self.path not in MIME:
             return self.reply({},404)
         path=ROOT/("index.html" if self.path=="/" else self.path[1:])

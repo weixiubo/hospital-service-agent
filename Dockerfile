@@ -1,9 +1,14 @@
-FROM python:3.12-alpine
+FROM python:3.12-slim
 WORKDIR /app
-RUN adduser -D -u 10001 guide && mkdir /app/state && chown guide:guide /app/state
+RUN useradd -M -u 10001 guide && mkdir /app/state && chown guide:guide /app/state
+COPY requirements-cpu.txt .
+RUN pip install --disable-pip-version-check --no-cache-dir --only-binary=:all: -r requirements-cpu.txt
+ENV USE_FAISS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 COPY *.py ./
 COPY web/ ./web/
 COPY data/ ./data/
+COPY tests/questions.tsv ./tests/
+RUN mkdir /app/evidence && chown guide:guide /app/evidence
 ENV HOST=0.0.0.0 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 USER guide
 EXPOSE 8016

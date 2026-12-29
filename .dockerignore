@@ -3,6 +3,6 @@
 .venv
 state
 **/__pycache__
-tests
+tests/*.py
 evidence
 *.log

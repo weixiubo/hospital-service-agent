@@ -49,12 +49,45 @@ class Index:
         self.idf,self.sparse=matrix(self.keys)
         self.collection=None
         self.lsa=None
+        self.faiss_index=None
         if os.getenv("BGE_PATH"):
             self.build_dense([r["question"]+" "+r["text"] for r in FAQ.values()])
         elif (ROOT/"data/lsa.json").exists():
             data=json.loads((ROOT/"data/lsa.json").read_text())
             if data["version"]==digest():
                 self.lsa=data
+                if os.getenv("USE_FAISS")=="1":
+                    self.build_faiss()
+
+    def build_faiss(self):
+        import faiss
+        import numpy as np
+        vec=np.asarray(self.lsa["vectors"], dtype="float32")
+        stamp=STATE/"faiss.version"
+        path=STATE/"faq.faiss"
+        import hashlib
+        version=hashlib.sha256((ROOT/"data/lsa.json").read_bytes()).hexdigest()
+        if path.is_file() and stamp.is_file() and stamp.read_text()==version:
+            self.faiss_index=faiss.read_index(str(path))
+        else:
+            faiss.normalize_L2(vec)
+            self.faiss_index=faiss.IndexFlatIP(vec.shape[1])
+            self.faiss_index.add(vec)
+            faiss.write_index(self.faiss_index,str(path))
+            stamp.write_text(version)
+
+    def lsa_scores(self, u):
+        if self.faiss_index is None:
+            return [dot(u,v)/max(sqrt(dot(u,u)*dot(v,v)),1e-8) for v in self.lsa["vectors"]]
+        import faiss
+        import numpy as np
+        query=np.asarray([u], dtype="float32")
+        faiss.normalize_L2(query)
+        distances,ids=self.faiss_index.search(query,len(self.keys))
+        result=[0.0]*len(self.keys)
+        for i,score in zip(ids[0],distances[0]):
+            result[i]=float(score)
+        return result
 
     def build_dense(self, texts):
         import hashlib
@@ -92,7 +125,7 @@ class Index:
             scores=[.50*a+.50*b for a,b in zip(lexical,dense)] if mode=="hybrid" else dense
         elif mode!="sparse" and self.lsa:
             u=[dot(col,lexical) for col in zip(*self.lsa["projection"])]
-            dense=[dot(u,v)/max(sqrt(dot(u,u)*dot(v,v)),1e-8) for v in self.lsa["vectors"]]
+            dense=self.lsa_scores(u)
             scores=[.70*a+.30*b for a,b in zip(lexical,dense)]
         out=[]
         for i in sorted(range(len(scores)),key=scores.__getitem__,reverse=True)[:3]:
