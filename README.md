@@ -58,7 +58,7 @@ python verify_http.py
 |证据文件（evidence/）|含义|
 |---|---|
 |online-eval.jsonl、online-retest.jsonl、online-final.jsonl|三轮同题实测，按事实、覆盖、引用、安全及额外内容复核，可用 28、29、30 题，终轮另有干扰题 10/10。终轮为 FAISS 容器经宿主网络访问 Qwen|
-|faiss-eval.jsonl、qwen-eval.jsonl|离线 FAISS 与 BGE/Chroma 对照。检索统计看 ranks，答复看 items。离线退号题首项错误|
+|faiss-eval.jsonl、qwen-eval.jsonl|离线 FAISS 与 BGE/Chroma 对照。检索统计看 ranks，答复看 items。离线退号题首条为爽约说明，也提到退号时点，但未匹配指定证据编号|
 |check1.jsonl 至 check3.jsonl、http-final.json|三轮各 16 步、现场原题、离线响应时间与五会话隔离|
 |cold-start.json、cold-lite.json|默认与轻量容器分别为 42.379 秒、11.711 秒。本机空镜像环境到首次离线答复。默认镜像构建时临时指定宿主网络下载依赖|
 |screens/、开题核验.md、qwen.jsonl|联调截图及开题阶段证据，早期条目编号仅对应当时版本|
@@ -69,3 +69,5 @@ python verify_http.py
 - 看不到模型摘录时先检查运行模式。导航和模拟业务可以直接返回结构化结果，不必进行第二次模型调用。若为网络故障，检查配置后重新创建容器。
 - 查看请求轨迹可展开页面下方的查询过程，或执行 `docker compose exec guide tail -n 1 /app/state/trace.jsonl`。不要公开日志或密钥。
 - 索引更新、问答格式、版本与许可见 [数据说明](data/README.md)。仅使用随项目构建的可信索引和本机数据卷。
+
+无需联网的证据复核可执行 `python audit.py`。该脚本按记录重新统计检索排名、指定片段命中、干扰题与流程结果，不会调用模型。
