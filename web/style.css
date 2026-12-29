@@ -9,3 +9,15 @@ form{padding:10px 32px 8px}form p{margin:9px 2px}.entry{display:flex;border:1px 
 .ask{margin:12px 0 20px auto;max-width:85%;width:fit-content;border-radius:14px 14px 3px 14px;background:#00685c;color:white;padding:11px 16px}
 .result{margin-bottom:18px;border-bottom:1px solid #dde7e6;padding-bottom:15px}.result p{margin:5px 0;color:#192f3b}.result a{display:inline-block;margin-bottom:7px}summary{cursor:pointer;color:#607680}details{font-size:13px;overflow-wrap:anywhere}
 @media(max-width:780px){main{flex-direction:column;margin:10px auto;padding:0 10px;gap:10px}aside{width:100%;padding:12px 16px}aside h2{font-size:17px;display:inline}br{display:none}nav,aside small,aside p,.bar span{display:none}aside label{display:block}#reset{float:right;width:auto;margin-top:-38px}#history{padding:18px}form{padding:10px}article{height:70dvh;min-height:515px}#intro{margin:0}.bar{height:60px}}
+
+#print{margin-left:auto;font-size:14px;color:#00685c;text-decoration:underline}
+#print:not([hidden])+i{margin-left:0}
+.entry:focus-within{box-shadow:0 0 0 3px #d6f0eb;border-color:#007f70}
+.result .sim,.result .alert{padding:8px 14px;margin:12px 0;background:#fff6e3;border-left:3px solid #c5812f;color:#694011}
+.result .alert{background:#fff1ee;border-color:#b44132;color:#802c23}
+details[open]{background:#f3f6f7;border-radius:7px;padding:12px}
+details div{padding:5px 0;color:#455b65}
+nav{margin:12px 0;padding:10px 0}
+#intro{margin-top:1vh}
+@media(max-width:780px){.bar{gap:6px;padding:0 9px}.bar b{font-size:17px}.bar i,#print{font-size:12px}#reset{font-size:13px}aside h2{font-size:15px}nav{display:flex;gap:8px;overflow:auto;margin:6px 0;padding:0}nav button{white-space:nowrap;font-size:13px}nav button:after{display:none}#reset{margin-top:-30px}article{min-height:470px}#examples button{padding:9px 12px}#examples{margin-top:12px}}
+@media print{header button,aside,form,#intro,summary,details,#print{display:none!important}article,main,#history{display:block;height:auto;overflow:visible;border:none;padding:0;margin:0}a:after{content:' ' attr(href)}body{background:#fff}.ask{background:#eef8f6;color:#123}.result{break-inside:avoid}body:after{content:'东单院区 · 课程演示，非医院官方系统。号源为演示数据，不构成诊疗建议。'}}

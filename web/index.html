@@ -3,17 +3,17 @@
 <title>就医前台 · 医院智能客服 Agent</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
 </head><body><header><div class="bar">
 <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#00685c"/><path d="M20 8v25M9 13h19l4 4-4 4H9z" stroke="white" stroke-width="3" fill="#00685c" stroke-linejoin="round"/></svg>
-<b>就医前台</b><span>医院智能客服 Agent</span><i id="mode">连接服务中</i></div></header>
+<b>就医前台</b><span>医院智能客服 Agent</span><button id="print" hidden>打印本次指引</button><i id="mode">连接服务中</i></div></header>
 <main><aside><small>就诊范围</small><h2>北京协和医院<br>东单院区</h2><p>课程演示 · 非医院官方系统</p>
 <nav id="shortcuts"><small>常用服务</small></nav>
-<label><input type="checkbox" id="auth"> 开启本人演示授权</label><p>仅限虚构就诊卡和报告。号源均为演示数据，不提供真实挂号。</p>
+<label><input type="checkbox" id="auth"> 开启本人演示授权</label><p>仅限虚构就诊卡和报告。号源与费用均为演示数据。切换授权会清空当前会话。</p>
 <button id="reset">＋ 新建会话</button></aside>
 <article><section id="history" aria-live="polite">
-<div id="intro"><small>门诊服务指南</small><h1>这次来院，想先了解什么？</h1>
-<p>可以把几件事一起问。点击回答下方的出处，即可核对医院原文。</p>
+<div id="intro"><small>东单院区 · 门诊服务指南</small><h1>这次来院，想先了解什么？</h1>
+<p>查报到材料、找办理地点，也可以把几件事一起问。</p>
 <div id="examples"></div></div>
 </section>
-<form><div class="entry"><textarea id="query" required maxlength="300" rows="2" aria-label="输入问题" placeholder="例如，明天去呼吸内科复查，要带什么，还有号吗？"></textarea>
+<form><div class="entry"><textarea id="query" required maxlength="300" rows="2" aria-label="输入问题" placeholder="输入就医问题，回车发送"></textarea>
 <button id="send">发送 ↑</button></div>
 <p>请勿输入真实身份信息。本服务仅作办事指引，不构成诊疗建议。急症请立即拨打 120。</p></form>
 </article></main></body></html>
