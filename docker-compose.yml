@@ -1,0 +1,12 @@
+services:
+  guide:
+    build:
+      context: .
+      network: none
+    ports:
+      - "127.0.0.1:8016:8016"
+    volumes:
+      - service-data:/app/state
+    restart: unless-stopped
+volumes:
+  service-data:
