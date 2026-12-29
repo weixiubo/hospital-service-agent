@@ -1,4 +1,5 @@
 *{box-sizing:border-box}body{margin:0;background:#f1f5f5;color:#172f39;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+.result>a{display:block;width:fit-content;margin:5px 0 10px}.result>small:not(:first-child){display:block;margin:10px 0 5px;line-height:1.55}
 header{background:white;border-bottom:1px solid #d7e3e3}.bar,main{max-width:1190px;margin:auto;display:flex;gap:22px;padding:0 26px}.bar{height:75px;align-items:center;gap:12px}.bar b{font-size:21px}.bar span{border-left:1px solid #dae3e3;padding-left:14px;color:#657780;font-size:14px}.bar i{margin-left:auto;color:#086557;font:14px system-ui;background:#e3f4ec;padding:6px 13px;border-radius:22px}
 main{margin:26px auto}aside,article{background:white;border:1px solid #dde7e6;border-radius:18px}
 aside{padding:24px;width:258px;flex-shrink:0}small,summary,a{color:#00685c;font-size:14px}small{font-weight:600}h2{font-size:23px;margin:7px 0;line-height:1.45}p{color:#526674;margin:6px 0 14px}aside p,form p{font-size:13px}nav{padding:18px 0;margin:18px 0;border-block:1px solid #e6eeee}

@@ -2,6 +2,7 @@ FROM python:3.12-slim
 WORKDIR /app
 RUN useradd -M -u 10001 guide && mkdir /app/state && chown guide:guide /app/state
 COPY requirements-cpu.txt .
+ARG PIP_INDEX_URL=https://pypi.org/simple
 RUN pip install --disable-pip-version-check --no-cache-dir --only-binary=:all: -r requirements-cpu.txt
 ENV USE_FAISS=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 COPY *.py ./
