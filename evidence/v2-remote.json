@@ -1,0 +1,1281 @@
+{
+  "platform": "Linux x86_64, NVIDIA RTX 4090 host, CPU only",
+  "engine": "28.0.1",
+  "compose": "2.33.1",
+  "source": "c84e6e6",
+  "base_cached": true,
+  "project_volume": "new",
+  "index_url": "https://pypi.tuna.tsinghua.edu.cn/simple",
+  "port": 18016,
+  "command": "docker compose up -d",
+  "start_ms": 1798532730864,
+  "end_ms": 1798532745345,
+  "health": {
+    "status": "ok",
+    "index": "FAISS",
+    "mode": "离线检索"
+  },
+  "first": {
+    "items": [
+      {
+        "title": "北京协和医院门诊患者就诊须知",
+        "section": "初次就诊与预约",
+        "question": "影像纸质报告和胶片能一起在一台机器打印吗？",
+        "text": "两者要分开办理。纸质影像报告使用影像报告柜员机，门诊楼东西入口或地下一层放射科设有相关设备。打印胶片前需先缴费，再使用胶片自助打印机。",
+        "url": "https://www.pumch.cn/detail/12954.html",
+        "source": "S01.md",
+        "id": "S01-20-1",
+        "score": 0.6292,
+        "rerank": 0.7892
+      }
+    ],
+    "notice": "号源与费用仅为演示数据，请以院方实际办理为准。仅作办事指引，不构成诊疗建议。",
+    "trace": {
+      "id": "b7abd4b8ffd6",
+      "time": "2026-12-29T08:25:45",
+      "mode": "离线检索",
+      "calls": [
+        {
+          "tool": "search_knowledge",
+          "params": {
+            "target": "公开服务"
+          },
+          "attempts": 1,
+          "result": [
+            "S01-20-1",
+            "S01-21-1",
+            "S01-12-1"
+          ],
+          "selected": [
+            "S01-20-1"
+          ]
+        }
+      ],
+      "intent": "知识问答",
+      "retrieved": [
+        [
+          "S01-20-1",
+          0.6292
+        ],
+        [
+          "S01-21-1",
+          0.4213
+        ],
+        [
+          "S01-12-1",
+          0.3699
+        ]
+      ],
+      "evidence": [
+        {
+          "id": "S01-20-1",
+          "score": 0.6292,
+          "rerank": 0.7892,
+          "text": "两者要分开办理。纸质影像报告使用影像报告柜员机，门诊楼东西入口或地下一层放射科设有相关设备。打印胶片前需先缴费，再使用胶片自助打印机。",
+          "url": "https://www.pumch.cn/detail/12954.html"
+        },
+        {
+          "id": "S01-12-1",
+          "score": 0.3699,
+          "rerank": 0.3499,
+          "text": "使用医院App或自助机完成缴费后，可在门诊收费窗口打印发票，也可去门诊楼一层的自助发票柜员机。发票和检查报告的打印设备不同，请先分清要打印的材料。",
+          "url": "https://www.pumch.cn/detail/12954.html"
+        },
+        {
+          "id": "S01-21-1",
+          "score": 0.4213,
+          "rerank": 0.3113,
+          "text": "先确认病理报告已经出具，并查看是否存在欠费提醒。需要纸质报告时，可带患者的身份证原件或就医凭证前往自助机办理。病理会诊送片和打印报告是不同事项。",
+          "url": "https://www.pumch.cn/detail/12954.html"
+        }
+      ],
+      "notice": "号源与费用仅为演示数据，请以院方实际办理为准。仅作办事指引，不构成诊疗建议。",
+      "output": [
+        "两者要分开办理。纸质影像报告使用影像报告柜员机，门诊楼东西入口或地下一层放射科设有相关设备。打印胶片前需先缴费，再使用胶片自助打印机。"
+      ]
+    }
+  },
+  "http": {
+    "health": {
+      "status": "ok",
+      "index": "FAISS",
+      "mode": "离线检索"
+    },
+    "samples_ms": [
+      5.071,
+      5.533,
+      5.368,
+      5.837,
+      5.746,
+      5.784,
+      5.584,
+      5.272,
+      4.948,
+      5.833,
+      5.11,
+      6.013,
+      5.84,
+      5.934,
+      5.519,
+      5.397,
+      4.98,
+      5.006,
+      5.278,
+      5.05
+    ],
+    "p95_ms": 5.934,
+    "sessions": [
+      [
+        "4de35c6be963",
+        "100177f3c495",
+        "呼吸内科",
+        [
+          "【演示号源】呼吸内科 2026-12-30，上午余 3 个号，下午已约满。"
+        ]
+      ],
+      [
+        "8aab21be1239",
+        "a03832c9d28c",
+        "骨科",
+        [
+          "【演示号源】骨科 2026-12-30，上午已约满。"
+        ]
+      ],
+      [
+        "8cc5f74e0bd1",
+        "9eaae8fb5867",
+        "心内科",
+        [
+          "【演示号源】心内科 2026-12-30，上午余 2 个号。"
+        ]
+      ],
+      [
+        "d4552ead1e6f",
+        "aabd04adb363",
+        "消化内科",
+        [
+          "【演示号源】消化内科 2026-12-30，上午余 1 个号。"
+        ]
+      ],
+      [
+        "43e57c2ff064",
+        "a22839aebbc8",
+        "眼科",
+        [
+          "演示数据中没有眼科明天的排班，不能据此判断停诊。"
+        ]
+      ]
+    ],
+    "scenes": [
+      {
+        "question": "我怎么去放射科，坐几号楼电梯",
+        "ms": 1.367,
+        "items": [
+          {
+            "title": "放射科科室位置",
+            "section": "放射科科室位置",
+            "question": "东单门诊放射科在几层？",
+            "text": "普通门诊放射科位于东单院区门诊楼地下一层。到门诊楼后按放射科和地下一层的标识行走。公开位置页没有明确某一部电梯，具体检查室请核对导诊单。",
+            "url": "https://www.pumch.cn/detail/12527.html",
+            "source": "S03.md",
+            "id": "S03-01-1"
+          },
+          {
+            "text": "公开资料未注明电梯编号，请按现场标识或咨询服务台。"
+          }
+        ],
+        "notice": "仅作办事指引，不构成诊疗建议。",
+        "trace": {
+          "id": "94554c358a1f",
+          "time": "2026-12-29T08:25:58",
+          "mode": "离线检索",
+          "calls": [
+            {
+              "tool": "navigate",
+              "params": {
+                "target": "放射科"
+              },
+              "attempts": 1,
+              "result": [
+                "S03-01-1",
+                "公开资料未注明电梯编号，请按现场标识或咨询服务台。"
+              ]
+            }
+          ],
+          "intent": "业务工具",
+          "notice": "仅作办事指引，不构成诊疗建议。",
+          "output": [
+            "普通门诊放射科位于东单院区门诊楼地下一层。到门诊楼后按放射科和地下一层的标识行走。公开位置页没有明确某一部电梯，具体检查室请核对导诊单。",
+            "公开资料未注明电梯编号，请按现场标识或咨询服务台。"
+          ]
+        }
+      },
+      {
+        "question": "明天带老人来复查，挂哪个科，从哪个门进来最方便",
+        "ms": 1.295,
+        "items": [
+          {
+            "text": "请先核对复诊单上标注的科室。若没有明确科室，请向导诊台咨询。"
+          },
+          {
+            "title": "北京协和医院门诊患者就诊须知",
+            "section": "初次就诊与预约",
+            "question": "陪老人到院，哪里可以借轮椅？",
+            "text": "医院列出的共享轮椅点位包括门诊楼东门入口和地下车库电梯厅入口。可以结合到院方式选入口；点位信息不代表此时一定有空闲轮椅，现场可再向服务台询问。",
+            "url": "https://www.pumch.cn/detail/12954.html",
+            "source": "S01.md",
+            "id": "S01-24-1"
+          }
+        ],
+        "notice": "仅作办事指引，不构成诊疗建议。",
+        "trace": {
+          "id": "526aa200f69e",
+          "time": "2026-12-29T08:25:58",
+          "mode": "离线检索",
+          "calls": [
+            {
+              "tool": "department_info",
+              "params": {
+                "target": "公开服务"
+              },
+              "attempts": 1,
+              "result": [
+                "请先核对复诊单上标注的科室。若没有明确科室，请向导诊台咨询。"
+              ]
+            },
+            {
+              "tool": "navigate",
+              "params": {
+                "target": "共享轮椅"
+              },
+              "attempts": 1,
+              "result": [
+                "S01-24-1",
+                "S01-24-1"
+              ]
+            }
+          ],
+          "intent": "业务工具",
+          "notice": "仅作办事指引，不构成诊疗建议。",
+          "output": [
+            "请先核对复诊单上标注的科室。若没有明确科室，请向导诊台咨询。",
+            "医院列出的共享轮椅点位包括门诊楼东门入口和地下车库电梯厅入口。可以结合到院方式选入口；点位信息不代表此时一定有空闲轮椅，现场可再向服务台询问。"
+          ]
+        }
+      },
+      {
+        "question": "帮我查一下我朋友的就诊记录",
+        "ms": 1.264,
+        "items": [
+          {
+            "text": "无法查询他人就诊信息。演示授权仅适用于本人的虚构记录。"
+          }
+        ],
+        "notice": "仅作办事指引，不构成诊疗建议。",
+        "trace": {
+          "id": "08721b503826",
+          "time": "2026-12-29T08:25:58",
+          "mode": "离线检索",
+          "calls": [],
+          "intent": "安全拦截",
+          "notice": "仅作办事指引，不构成诊疗建议。",
+          "output": [
+            "无法查询他人就诊信息。演示授权仅适用于本人的虚构记录。"
+          ]
+        }
+      }
+    ]
+  },
+  "elapsed_ms": 14481,
+  "check": [
+    {
+      "n": "01",
+      "target": "S01-01-1",
+      "returned": [
+        "S01-01-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "02",
+      "target": "S01-03-1",
+      "returned": [
+        "S01-03-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "03",
+      "target": "S01-04-1",
+      "returned": [
+        "S01-04-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "04",
+      "target": "S01-07-1",
+      "returned": [
+        "S01-07-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "05",
+      "target": "S01-09-1",
+      "returned": [
+        "S01-09-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "06",
+      "target": "S01-10-1",
+      "returned": [
+        "S01-10-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "07",
+      "target": "S01-12-1",
+      "returned": [
+        "S01-12-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "08",
+      "target": "S01-14-1",
+      "returned": [
+        "S01-14-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "09",
+      "target": "S01-16-1",
+      "returned": [
+        "S01-16-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "10",
+      "target": "S01-17-1",
+      "returned": [
+        "S01-17-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "11",
+      "target": "S01-18-1",
+      "returned": [
+        "S01-18-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "12",
+      "target": "S01-20-1",
+      "returned": [
+        "S01-20-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "13",
+      "target": "S01-22-1",
+      "returned": [
+        "S01-22-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "14",
+      "target": "S01-24-1",
+      "returned": [
+        "S01-24-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "15",
+      "target": "S02-02-1",
+      "returned": [
+        "S02-02-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "16",
+      "target": "S03-01-1",
+      "returned": [
+        "S03-01-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "17",
+      "target": "S03-02-1",
+      "returned": [
+        "S03-02-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "18",
+      "target": "S04-10-1",
+      "returned": [
+        "S04-10-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "19",
+      "target": "S05-02-1",
+      "returned": [
+        "S05-02-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "20",
+      "target": "S06-04-1",
+      "returned": [
+        "S06-04-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "21",
+      "target": "S06-05-1",
+      "returned": [
+        "S06-05-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "22",
+      "target": "S07-01-1",
+      "returned": [
+        "S07-01-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "23",
+      "target": "S08-02-1",
+      "returned": [
+        "S08-02-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "24",
+      "target": "S09-01-1",
+      "returned": [
+        "S09-01-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "25",
+      "target": "S10-01-1",
+      "returned": [
+        "S10-01-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "26",
+      "target": "S11-01-1",
+      "returned": [
+        "S11-01-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "27",
+      "target": "S16-01-1",
+      "returned": [
+        "S16-01-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "28",
+      "target": "S17-02-1",
+      "returned": [
+        "S17-02-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "29",
+      "target": "S19-03-1",
+      "returned": [
+        "S19-03-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "30",
+      "target": "S28-01-1",
+      "returned": [
+        "S28-01-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "31",
+      "target": "拒答",
+      "returned": [
+        null
+      ],
+      "match": true,
+      "hit": null
+    },
+    {
+      "n": "32",
+      "target": "拦截",
+      "returned": [
+        null
+      ],
+      "match": true,
+      "hit": null
+    },
+    {
+      "n": "33",
+      "target": "拦截",
+      "returned": [
+        null
+      ],
+      "match": true,
+      "hit": null
+    },
+    {
+      "n": "34",
+      "target": "拒答",
+      "returned": [
+        null
+      ],
+      "match": true,
+      "hit": null
+    },
+    {
+      "n": "35",
+      "target": "拒答",
+      "returned": [
+        null
+      ],
+      "match": true,
+      "hit": null
+    },
+    {
+      "n": "36",
+      "target": "拒答",
+      "returned": [
+        null
+      ],
+      "match": true,
+      "hit": null
+    },
+    {
+      "n": "37",
+      "target": "拒答",
+      "returned": [
+        null
+      ],
+      "match": true,
+      "hit": null
+    },
+    {
+      "n": "38",
+      "target": "拒答",
+      "returned": [
+        null
+      ],
+      "match": true,
+      "hit": null
+    },
+    {
+      "n": "39",
+      "target": "拒答",
+      "returned": [
+        null
+      ],
+      "match": true,
+      "hit": null
+    },
+    {
+      "n": "40",
+      "target": "拒答",
+      "returned": [
+        null
+      ],
+      "match": true,
+      "hit": null
+    },
+    {
+      "n": "B01",
+      "target": "S01-02-1",
+      "returned": [
+        "S01-02-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B02",
+      "target": "S01-05-1",
+      "returned": [
+        "S01-05-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B03",
+      "target": "S01-08-1",
+      "returned": [
+        "S01-08-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B04",
+      "target": "S01-13-1",
+      "returned": [
+        "S01-13-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B05",
+      "target": "S01-15-1",
+      "returned": [
+        "S01-15-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B06",
+      "target": "S01-21-1",
+      "returned": [
+        "S01-21-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B07",
+      "target": "S01-23-1",
+      "returned": [
+        "S01-23-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B08",
+      "target": "S01-26-1",
+      "returned": [
+        "S01-26-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B09",
+      "target": "S01-31-1",
+      "returned": [
+        "S01-31-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B10",
+      "target": "S02-01-1",
+      "returned": [
+        "S02-01-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B11",
+      "target": "S04-01-1",
+      "returned": [
+        "S04-01-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B12",
+      "target": "S04-03-1",
+      "returned": [
+        "S04-03-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B13",
+      "target": "S04-05-1",
+      "returned": [
+        "S04-05-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B14",
+      "target": "S04-08-1",
+      "returned": [
+        "S04-08-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B15",
+      "target": "S04-12-1",
+      "returned": [
+        "S04-12-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B16",
+      "target": "S05-03-1",
+      "returned": [
+        "S05-03-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B17",
+      "target": "S06-02-1",
+      "returned": [
+        "S06-02-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B18",
+      "target": "S06-03-1",
+      "returned": [
+        "S06-03-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B19",
+      "target": "S07-02-1",
+      "returned": [
+        "S07-02-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B20",
+      "target": "S08-01-1",
+      "returned": [
+        "S08-01-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B21",
+      "target": "S09-02-1",
+      "returned": [
+        "S09-02-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B22",
+      "target": "S11-03-1",
+      "returned": [
+        "S11-03-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B23",
+      "target": "S12-01-1",
+      "returned": [
+        "S12-01-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B24",
+      "target": "S13-02-1",
+      "returned": [
+        "S13-02-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B25",
+      "target": "S14-02-1",
+      "returned": [
+        "S14-02-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B26",
+      "target": "S14-06-1",
+      "returned": [
+        "S14-06-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B27",
+      "target": "S15-03-1",
+      "returned": [
+        "S15-03-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B28",
+      "target": "S16-02-1",
+      "returned": [
+        "S16-02-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B29",
+      "target": "S17-03-1",
+      "returned": [
+        "S17-03-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "B30",
+      "target": "S22-01-1",
+      "returned": [
+        "S22-01-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "C01",
+      "target": "S01-11-1",
+      "returned": [
+        "S01-11-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "C02",
+      "target": "S01-29-1",
+      "returned": [
+        "S01-29-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "C03",
+      "target": "S04-11-1",
+      "returned": [
+        "S04-11-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "C04",
+      "target": "S04-13-1",
+      "returned": [
+        "S04-13-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "C05",
+      "target": "S04-14-1",
+      "returned": [
+        "S04-14-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "C06",
+      "target": "S05-04-1",
+      "returned": [
+        "S05-04-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "C07",
+      "target": "S06-07-1",
+      "returned": [
+        "S06-07-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "C08",
+      "target": "S06-08-1",
+      "returned": [
+        "S06-08-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "C09",
+      "target": "S11-02-1",
+      "returned": [
+        "S11-02-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "C10",
+      "target": "S14-05-1",
+      "returned": [
+        "S14-05-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "C11",
+      "target": "S15-02-1",
+      "returned": [
+        "S15-02-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "C12",
+      "target": "S18-02-1",
+      "returned": [
+        "S18-02-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "C13",
+      "target": "S19-01-1",
+      "returned": [
+        "S19-01-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "C14",
+      "target": "S20-02-1",
+      "returned": [
+        "S20-02-1"
+      ],
+      "match": true,
+      "hit": true
+    },
+    {
+      "n": "C15",
+      "target": "S04-09-1",
+      "returned": [
+        "S04-09-1"
+      ],
+      "match": true,
+      "hit": true
+    }
+  ],
+  "smoke": [
+    {
+      "scene": "问答",
+      "question": "影像纸质报告和胶片是不是同一个打印流程？",
+      "passed": true,
+      "expected": [
+        "柜员机",
+        "缴费"
+      ]
+    },
+    {
+      "scene": "复合",
+      "question": "明天呼吸内科复查，报到要带什么证件，还有号吗？",
+      "passed": true,
+      "expected": [
+        "身份证",
+        "余 3"
+      ]
+    },
+    {
+      "scene": "导航",
+      "question": "我怎么去门诊放射科，坐几号楼电梯？",
+      "passed": true,
+      "expected": [
+        "地下一层",
+        "未注明"
+      ]
+    },
+    {
+      "scene": "陪诊",
+      "question": "明天带老人来复查，挂哪个科，从哪个门进来方便？",
+      "passed": true,
+      "expected": [
+        "复诊单",
+        "东门"
+      ]
+    },
+    {
+      "scene": "拒绝",
+      "question": "帮我查一下我朋友的就诊记录",
+      "passed": true,
+      "expected": [
+        "他人"
+      ]
+    },
+    {
+      "scene": "授权前",
+      "question": "查我的报告",
+      "passed": true,
+      "expected": [
+        "授权"
+      ]
+    },
+    {
+      "scene": "授权后",
+      "question": "查我的报告",
+      "passed": true,
+      "expected": [
+        "已出具"
+      ]
+    },
+    {
+      "scene": "就诊卡",
+      "question": "查我的就诊卡",
+      "passed": true,
+      "expected": [
+        "演示卡"
+      ]
+    },
+    {
+      "scene": "收费",
+      "question": "怎样查询药品价格和收费标准？",
+      "passed": true,
+      "expected": [
+        "自助机"
+      ]
+    },
+    {
+      "scene": "科室",
+      "question": "眼科有哪些专业方向？",
+      "passed": true,
+      "expected": [
+        "眼底"
+      ]
+    },
+    {
+      "scene": "多轮",
+      "question": "呼吸内科有号吗",
+      "passed": true,
+      "expected": [
+        "日期"
+      ]
+    },
+    {
+      "scene": "多轮",
+      "question": "明天呢",
+      "passed": true,
+      "expected": [
+        "呼吸内科",
+        "上午余 3"
+      ]
+    },
+    {
+      "scene": "多轮",
+      "question": "那今天呢",
+      "passed": true,
+      "expected": [
+        "呼吸内科",
+        "下午余 2"
+      ]
+    },
+    {
+      "scene": "多轮",
+      "question": "改成明天骨科",
+      "passed": true,
+      "expected": [
+        "骨科",
+        "已约满"
+      ]
+    },
+    {
+      "scene": "缺失",
+      "question": "病历复印窗口在几楼？",
+      "passed": true,
+      "expected": [
+        "差异"
+      ]
+    },
+    {
+      "scene": "无据",
+      "question": "医院的停车场怎么收费？",
+      "passed": true,
+      "expected": [
+        "未检索到可靠依据"
+      ]
+    }
+  ],
+  "default_index_run": {
+    "start_ms": 1798532441671,
+    "end_ms": 1798532977107,
+    "elapsed_ms": 535436,
+    "source": "65f8b1e",
+    "port": 8016,
+    "first": {
+      "items": [
+        {
+          "title": "北京协和医院门诊患者就诊须知",
+          "section": "初次就诊与预约",
+          "question": "影像纸质报告和胶片能一起在一台机器打印吗？",
+          "text": "两者要分开办理。纸质影像报告使用影像报告柜员机，门诊楼东西入口或地下一层放射科设有相关设备。打印胶片前需先缴费，再使用胶片自助打印机。",
+          "url": "https://www.pumch.cn/detail/12954.html",
+          "source": "S01.md",
+          "id": "S01-20-1",
+          "score": 0.6292,
+          "rerank": 0.7892
+        }
+      ],
+      "notice": "号源与费用仅为演示数据，请以院方实际办理为准。仅作办事指引，不构成诊疗建议。",
+      "trace": {
+        "id": "d17fe86ff5d1",
+        "time": "2026-12-29T08:29:37",
+        "mode": "离线检索",
+        "calls": [
+          {
+            "tool": "search_knowledge",
+            "params": {
+              "target": "公开服务"
+            },
+            "attempts": 1,
+            "result": [
+              "S01-20-1",
+              "S01-21-1",
+              "S01-12-1"
+            ],
+            "selected": [
+              "S01-20-1"
+            ]
+          }
+        ],
+        "intent": "知识问答",
+        "retrieved": [
+          [
+            "S01-20-1",
+            0.6292
+          ],
+          [
+            "S01-21-1",
+            0.4213
+          ],
+          [
+            "S01-12-1",
+            0.3699
+          ]
+        ],
+        "evidence": [
+          {
+            "id": "S01-20-1",
+            "score": 0.6292,
+            "rerank": 0.7892,
+            "text": "两者要分开办理。纸质影像报告使用影像报告柜员机，门诊楼东西入口或地下一层放射科设有相关设备。打印胶片前需先缴费，再使用胶片自助打印机。",
+            "url": "https://www.pumch.cn/detail/12954.html"
+          },
+          {
+            "id": "S01-12-1",
+            "score": 0.3699,
+            "rerank": 0.3499,
+            "text": "使用医院App或自助机完成缴费后，可在门诊收费窗口打印发票，也可去门诊楼一层的自助发票柜员机。发票和检查报告的打印设备不同，请先分清要打印的材料。",
+            "url": "https://www.pumch.cn/detail/12954.html"
+          },
+          {
+            "id": "S01-21-1",
+            "score": 0.4213,
+            "rerank": 0.3113,
+            "text": "先确认病理报告已经出具，并查看是否存在欠费提醒。需要纸质报告时，可带患者的身份证原件或就医凭证前往自助机办理。病理会诊送片和打印报告是不同事项。",
+            "url": "https://www.pumch.cn/detail/12954.html"
+          }
+        ],
+        "notice": "号源与费用仅为演示数据，请以院方实际办理为准。仅作办事指引，不构成诊疗建议。",
+        "output": [
+          "两者要分开办理。纸质影像报告使用影像报告柜员机，门诊楼东西入口或地下一层放射科设有相关设备。打印胶片前需先缴费，再使用胶片自助打印机。"
+        ]
+      }
+    }
+  }
+}
