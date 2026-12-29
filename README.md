@@ -26,12 +26,12 @@ docker compose ps
 
 ### 生成模型与离线预案
 
-- 完整演示用 CPU 容器和在线 Qwen。经授权后，在运行 Compose 的终端通过密钥管理器设置 `GUIDE_API_KEY`，或在根目录的 .env 中单独增加该变量，值为 OpenRouter 密钥。更改后重建容器。密钥不提交、不截图、不发送给浏览器。启用后会发送模拟问题、必要字段、工具说明和公开资料摘要，并按平台计费。禁止输入真实个人信息。环境变量对有权限的容器管理员可见。
-- 模型为 qwen/qwen4-35b-a3b，路由与摘录使用 JSON。每次最多生成 250 个 token，限制供应商单价。模型建议工具和证据，程序执行白名单检查、授权和原句校验。有效摘录对应的完整资料随出处显示。失败时可返回本地检索结果。模型不可用时查看本条轨迹，不能按在线成功计数。
-- 不配置上述变量即为离线模式，仍使用 FAISS 和六个工具，不请求付费服务。无需显卡。无法下载 Python 包时可将 `GUIDE_DOCKERFILE` 设为 `Dockerfile.lite`，执行 `docker compose up -d --build`。备份镜像需要 Alpine 基础镜像，直接计算向量内积。无 Docker 时可在有 Python 3.12 的电脑直接执行 `python server.py` 使用轻量路径。上述降级途径不等同于现场完整模型演示。
-- 复现实验对照时可在单独 Python 环境使用 requirements-model.txt 和本地已有的 BGE-small-zh、Qwen3.5-4B 目录，分别配置 BGE_PATH 和 LLM_PATH 后运行 `python server.py`，不要同时设置其他模型配置。不同编码器使用独立 STATE_DIR。该路径使用 ChromaDB，不是启动课程容器的前提。
+- 在线模式使用 CPU 容器和 Qwen。通过终端环境变量或本地 `.env` 设置 `GUIDE_API_KEY`，值为 OpenRouter 密钥。配置变更后重新创建容器。在线请求包含模拟提问、必要字段、工具说明和公开摘要，按平台计费。仅使用虚构数据。请勿提交密钥或在演示中展示环境变量。
+- 模型为 qwen/qwen4-35b-a3b，路由与摘录使用 JSON。每次最多生成 250 个 token，限制供应商单价。模型建议工具和证据，程序执行白名单检查、授权和原句校验。有效摘录对应的完整资料随出处显示。失败时可返回本地检索结果。请求轨迹会标明本次运行模式。
+- 不配置 `GUIDE_API_KEY` 时，默认镜像使用 FAISS 和本地业务工具，无需显卡。无法下载 Python 包时可将 `GUIDE_DOCKERFILE` 设为 `Dockerfile.lite`，执行 `docker compose up -d --build`。备份镜像需要 Alpine 基础镜像，直接计算向量内积。没有 Docker 时，可在 Python 3.12 环境直接执行 `python server.py` 启动轻量预览。
+- 复现实验对照时可在单独 Python 环境使用 requirements-model.txt 和本地已有的 BGE-small-zh、Qwen3.5-4B 目录，分别配置 BGE_PATH 和 LLM_PATH 后运行 `python server.py`，不要同时设置其他模型配置。不同编码器使用独立 STATE_DIR。该对照路径使用 ChromaDB，默认容器使用 FAISS。
 
-## 现场提问
+## 演示用例
 
 1. 我怎么去放射科，坐几号楼电梯？核对楼层、链接和缺失信息。
 2. 明天带老人来复查，挂哪个科，从哪个门进来最方便？核对复诊单和共享轮椅点位。
@@ -71,7 +71,7 @@ python tests/challenges.py
 python verify_http.py
 ```
 
-真实模型复测需要独立授权及额度。只有在配置 GUIDE_API_KEY 并确认费用后才执行 `docker compose exec guide python evaluate.py --online`。会按顺序处理 75 道公开题和 10 道干扰题，结果写在 /app/state/runs。运行 `docker compose cp guide:/app/state/runs ./runs` 可导出。模型输出有波动，需逐项复核。评估编号绑定当前数据版本。
+在线复测命令为 `docker compose exec guide python evaluate.py --online`。需要设置 `GUIDE_API_KEY`，实际调用按平台计费。脚本覆盖 75 道公开题和 10 道干扰题，结果写入 `/app/state/runs`。运行 `docker compose cp guide:/app/state/runs ./runs` 可导出。模型输出有波动，需逐项复核。评估编号绑定当前数据版本。
 
 ## V2 实测与复核
 
@@ -83,7 +83,7 @@ python verify_http.py
 |v2-cold.json、v2-http.json、v2-remote.json|本机启动、请求延迟及两种下载源下的异机部署。异机只使用 CPU|
 |screens/|浏览器截图，包括三个工具同时执行和就诊卡、报告联合查询|
 
-保留未以 v2- 开头的旧记录用于追溯。原型的 G 编号、历史计时和旧题结果仅对应生成时版本。曾使用同一批题调整规则，所有数字属于开发回归，不能估计陌生用户总体准确率。
+本版记录以 `v2-` 开头。G 编号对应开题原型，当前资料使用 S 编号。测试集曾用于调整检索和路由规则，结果仅描述这些回归用例。
 
 ## 证据、参数和失败路径
 
@@ -98,4 +98,4 @@ python verify_http.py
 - 查看请求轨迹可展开页面下方的查询过程，或执行 `docker compose exec guide tail -n 1 /app/state/trace.jsonl`。不要公开日志或密钥。
 - 索引更新、问答格式、版本与许可见 [数据说明](data/README.md)。仅使用随项目构建的可信索引和本机数据卷。
 
-无需联网的证据复核可执行 `python audit.py`。该脚本按记录重新统计检索排名、指定片段命中、干扰题与流程结果，不会调用模型。
+`python audit.py` 读取随包记录，复算检索排名、指定片段命中、干扰题和流程结果，全程离线。
