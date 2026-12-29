@@ -27,7 +27,7 @@ class API(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path=="/api/health":
-            return self.reply({"status":"ok","mode":"Qwen" if self.server.agent.llm else "离线检索"})
+            return self.reply({"status":"ok","mode":"在线 Qwen" if os.getenv("GUIDE_API_KEY") else "Qwen" if self.server.agent.llm else "离线检索"})
         if self.path not in MIME:
             return self.reply({},404)
         path=ROOT/("index.html" if self.path=="/" else self.path[1:])

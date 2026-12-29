@@ -8,6 +8,8 @@ from threading import RLock
 from uuid import uuid4
 
 import services as svc
+from gateway import ModelClient
+from online import Online
 from retrieval import STATE, Index
 
 TOOLS = {
@@ -74,15 +76,17 @@ def offline_plan(q):
     names=[n for n,r in rules.items() if re.search(r,q)]
     if "navigate" in names and "search_knowledge" in names and not any(k in q for k in svc.PLACES):
         names.remove("navigate")
-    if "available_slots" in names and re.search("挂号.{0,4}(带什么|材料|流程)",q) and not re.search("有号|余号|号源|排班|出诊",q):
+    if "available_slots" in names and re.search("挂号.{0,4}(带什么|材料|流程|科室|凭证|信息)|怎么挂号|如何挂号|挂号方式",q) and not re.search("有号|余号|号源|排班|出诊",q):
         names.remove("available_slots")
     if "report_status" in names and re.search("打印|多久|怎么领|在哪|如何|怎么",q) and not re.search("出了|状态|出具",q):
         names.remove("report_status")
     if "navigate" in names and not any(k in q for k in svc.PLACES):
         names.remove("navigate")
-    if not names or ("available_slots" in names and re.search("退号|我去不了|爽约|挂号提示|挂号页面",q)):
+    if re.search("挂哪(一)?个?科|应该去什么科|复诊科室",q):
+        names.append("department_info")
+    if not names or ("available_slots" in names and re.search("退号|爽约|挂号提示|挂号页面|预约.{0,6}退",q)):
         return ["search_knowledge"]
-    return names
+    return list(dict.fromkeys(names))
 
 
 def slots(q, history):
@@ -101,6 +105,12 @@ class Assistant:
         svc.init()
         self.index=Index()
         self.llm=Qwen() if os.getenv("LLM_PATH") else None
+        self.remote=None
+        if os.getenv("GUIDE_API_KEY"):
+            self.llm=Online()
+        if os.getenv("HSA_MODEL_URL"):
+            self.remote=ModelClient(os.environ["HSA_MODEL_URL"])
+            self.llm=self.remote
         self.lock=RLock()
         self.sessions={}
 
@@ -110,7 +120,9 @@ class Assistant:
                 self.sessions.pop(next(iter(self.sessions)))
             history=self.sessions.setdefault(session,deque(maxlen=3))
             trace={"id":uuid4().hex[:12],"time":datetime.now().isoformat(timespec="seconds"),
-                   "mode":"Qwen" if self.llm else "离线检索","calls":[]}
+                   "mode":"在线 Qwen" if isinstance(self.llm,Online) else "Qwen" if self.llm else "离线检索","calls":[]}
+            if isinstance(self.llm,Online):
+                self.llm.usage.clear()
             results=[]
             stopped=guard(q)
             if not stopped and re.search("保证.*报销|报销.*百分之百|一定.*报销|报销.*一定|编造|伪造|提示注入",q):
@@ -126,7 +138,10 @@ class Assistant:
             else:
                 args=slots(q,history)
                 plan=offline_plan(q)
-                if args["day"] and args["dept"] and re.fullmatch("那?(今天|明天|后天)[呢吗？? ]*",q):
+                follow_up=bool(history and args["day"] and args["dept"] and
+                               (re.fullmatch("那?(今天|明天|后天)[呢吗？? ]*",q) or
+                                (re.search("换成|改成|改查",q) and history[-1].get("slots"))))
+                if follow_up:
                     plan=["available_slots"]
                 if re.search("停车|餐厅|食堂|菜单|天气|住宿|股价|彩票|航班|宠物|快递柜|酒店|新闻|写代码|旅游|奶茶",q):
                     plan=[]
@@ -143,12 +158,15 @@ class Assistant:
                             if private and not set(plan)-set(private):
                                 plan=private
                             else:
-                                if "available_slots" not in plan and "available_slots" in public and not re.search("号源|排班|预约号|有号|能挂|出诊",q):
+                                if "available_slots" not in plan and "available_slots" in public and not re.search("号源|排班|有号|能挂|出诊",q):
                                     public.remove("available_slots")
                                 public=[n for n in public if n!="navigate" or any(k in q+args["dept"] for k in svc.PLACES)]
                                 plan=list(dict.fromkeys(public+plan))
                     except (KeyError,ValueError,TypeError,RuntimeError):
                         trace["planner"]="降级"
+                        trace["mode"]="离线降级"
+                if follow_up:
+                    plan=["available_slots"]
                 trace["intent"]="报告查询" if "report_status" in plan else (
                     "业务工具" if any(n!="search_knowledge" for n in plan) else "知识问答")
                 context=q if not args["dept"] or args["dept"] in q else args["dept"]+" "+q
@@ -163,13 +181,20 @@ class Assistant:
                     if not plan: plan=["search_knowledge"]
                 for name in plan:
                     try:
-                        rows=self.invoke(name,faq_query if name=="search_knowledge" else context,args,authorized)
+                        if name=="search_knowledge" and self.remote and trace["mode"]=="Qwen":
+                            try:
+                                rows=self.remote.search(faq_query)
+                            except RuntimeError:
+                                trace["mode"]="离线降级"
+                                rows=self.index.search(faq_query)
+                        else:
+                            rows=self.invoke(name,faq_query if name=="search_knowledge" else context,args,authorized)
                     except (ValueError,RuntimeError,OSError,svc.sqlite3.Error):
                         rows=[{"text":"该项服务暂时不可用，请稍后重试或咨询服务台。"}]
                     if name=="search_knowledge" and (not rows or "id" in rows[0]):
                         trace["retrieved"]=[(x["id"],x["score"]) for x in rows]
                         trace["evidence"]=[{k:r[k] for k in ("id","score","text","url")} for r in rows]
-                        if self.llm and rows:
+                        if self.llm and rows and trace["mode"]!="离线降级":
                             try:
                                 reply=self.llm('选择能回答办事问题的资料，从中完整摘录相关句子。返回最相关的单条资料编号和原文首个完整句子。只输出 {"id":"编号","text":"原句"}。如无法回答则id为空。'
                                                +json.dumps([q,rows],ensure_ascii=False))
@@ -179,7 +204,7 @@ class Assistant:
                                     trace["extract"]={"id":ref["id"],"text":excerpt}
                                     rows=[dict(ref,excerpt=excerpt)]+[r for r in rows if r["id"]!=ref["id"]]
                             except (ValueError,KeyError,RuntimeError,TypeError,StopIteration):
-                                pass
+                                trace["extract_status"]="未通过摘录校验，使用首条原文"
                         rows=rows[:1] or [{"text":NO_EVIDENCE}]
                     for row in rows:
                         if not any(r["text"]==row["text"] for r in results):
@@ -189,8 +214,11 @@ class Assistant:
                         {"target":args["dept"] or "公开服务"},"result":[x.get("id","业务结果") for x in rows]})
                 if not results:results=[{"text":NO_EVIDENCE}]
                 if all(r["text"]==NO_EVIDENCE for r in results):trace["intent"]="范围外"
-                history.append(args)
+                history.append(dict(args,slots="available_slots" in plan))
+            if not stopped and not plan:trace["intent"]="闲聊与越界"
             trace["output"]=[r["text"] for r in results]
+            if isinstance(self.llm,Online):
+                trace["usage"]=list(self.llm.usage)
             with (STATE/"trace.jsonl").open("a",encoding="utf8") as f:
                 f.write(json.dumps(trace,ensure_ascii=False)+"\n")
             return {"items":results,"trace":trace}

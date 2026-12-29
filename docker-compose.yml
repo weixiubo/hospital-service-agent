@@ -7,6 +7,8 @@ services:
       - "127.0.0.1:8016:8016"
     volumes:
       - service-data:/app/state
+    environment:
+      GUIDE_API_KEY: ${GUIDE_API_KEY:-}
     restart: unless-stopped
 volumes:
   service-data:

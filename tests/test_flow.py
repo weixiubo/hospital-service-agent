@@ -4,7 +4,7 @@ import unittest
 
 folder = tempfile.TemporaryDirectory()
 os.environ["STATE_DIR"] = folder.name
-for name in ("BGE_PATH","LLM_PATH"):
+for name in ("BGE_PATH","LLM_PATH","GUIDE_API_KEY","HSA_MODEL_URL"):
     os.environ.pop(name,None)
 
 from engine import Assistant, NO_EVIDENCE
