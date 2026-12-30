@@ -94,7 +94,17 @@ python verify_http.py
 
 在线复测需设置 `GUIDE_API_KEY`，会产生接口费用。执行 `docker compose exec guide python evaluate.py --online` 后，结果位于 `/app/state/runs`。可用 `docker compose cp guide:/app/state/runs ./runs` 导出。
 
-## V2 测试记录
+## 12 月 30 日检索与会话复测
+
+执行 `python -m unittest discover -s tests -v` 可复测建档与信息修改、缺少导航目的地、会话隔离、报告公开手续和本人状态查询等场景。测试采用本地数据和模拟异常，不需要模型密钥。
+
+首次建档与修改信息分开核验。只问电梯时先确认目的地，下一轮可直接补充科室。查询本人报告并询问打印地点时，两项请求分别处理。未授权仍能看到公开打印指引，个人状态只在授权后返回。
+
+[首测与复测对照](evidence/day2-retest.json) 收录三条原始问题和十二条扩展用例。复现 EXT-05 时要沿用 EXT-04 的会话。所有账号、报告与排班均为虚构数据。
+
+安装 `requirements-build.txt` 和 `requirements-cpu.txt` 中的依赖后，运行 `python sample_kb.py --count 75` 可从四种格式重建知识库，检查全部标注题的初排和重排结果。
+
+## 历史测试记录（V2）
 
 |检查项|实测结果|记录位置|
 |---|---|---|

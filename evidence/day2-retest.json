@@ -1,0 +1,326 @@
+{
+  "date": "2026-12-30",
+  "mode": {
+    "status": "ok",
+    "index": "FAISS",
+    "mode": "离线检索"
+  },
+  "before_commit": "9f6783f",
+  "ranking": {
+    "questions": 75,
+    "top3": 75,
+    "first": 71,
+    "reranked_first": 75
+  },
+  "cases": [
+    {
+      "case": "I13",
+      "query": "我能用手机建档吗？",
+      "authorized": false,
+      "expected": "回答能否通过手机首次建档及办理途径。",
+      "before": {
+        "request": "785c39e5eb5a",
+        "tools": [
+          "search_knowledge"
+        ],
+        "references": [
+          "S04-13-1"
+        ],
+        "answer": [
+          "东院门诊楼东广场综合服务岗的公开服务事项中包括建档信息修改和实名认证咨询。到院后应向正式服务岗核实本人证件要求和办理范围。为保护隐私，请不要把证件原件照片或账号口令发给聊天助手。"
+        ]
+      },
+      "after": {
+        "request": "eaf3a3da7ed2",
+        "tools": [
+          "search_knowledge"
+        ],
+        "references": [
+          "S01-01-1"
+        ],
+        "answer": [
+          "建档有手机和现场两种途径。可以在北京协和医院App办理，也能到院内自助机或人工收费窗口办理。现场办理时备好患者本人的有效身份证明原件，按实际报销方式选择身份类别。"
+        ]
+      }
+    },
+    {
+      "case": "I14",
+      "query": "坐几号楼电梯？",
+      "authorized": false,
+      "expected": "追问目的地或说明缺少电梯信息。",
+      "before": {
+        "request": "33efbd949cb2",
+        "tools": [
+          "search_knowledge"
+        ],
+        "references": [
+          "S02-02-1"
+        ],
+        "answer": [
+          "按医院交通指引，可乘地铁一号线或五号线到东单站，由A口或B口出站后向北。出入口临时调整以地铁现场提示为准。地铁出口编号与院内电梯编号是不同信息。"
+        ]
+      },
+      "after": {
+        "request": "a23c49241906",
+        "tools": [
+          "navigate"
+        ],
+        "references": [],
+        "answer": [
+          "请补充到达地点，例如门诊放射科、儿童体检或检查预约中心。"
+        ]
+      }
+    },
+    {
+      "case": "I15",
+      "query": "查我的报告，纸质影像报告在哪里打印？",
+      "authorized": true,
+      "expected": "同时返回报告状态和影像打印地点。",
+      "before": {
+        "request": "4f2260442f18",
+        "tools": [
+          "search_knowledge"
+        ],
+        "references": [
+          "S01-20-1"
+        ],
+        "answer": [
+          "两者要分开办理。纸质影像报告使用影像报告柜员机，门诊楼东西入口或地下一层放射科设有相关设备。打印胶片前需先缴费，再使用胶片自助打印机。"
+        ]
+      },
+      "after": {
+        "request": "3b3cfa65979e",
+        "tools": [
+          "search_knowledge",
+          "report_status"
+        ],
+        "references": [
+          "S01-20-1"
+        ],
+        "answer": [
+          "两者要分开办理。纸质影像报告使用影像报告柜员机，门诊楼东西入口或地下一层放射科设有相关设备。打印胶片前需先缴费，再使用胶片自助打印机。",
+          "【演示数据】本人 血常规 报告已出具。仅展示状态，不提供医学解读。"
+        ]
+      }
+    },
+    {
+      "case": "EXT-01",
+      "query": "APP能建卡吗",
+      "authorized": false,
+      "expected": "给出线上和现场建档方法。",
+      "after": {
+        "request": "7dd4abe06a72",
+        "tools": [
+          "search_knowledge"
+        ],
+        "references": [
+          "S01-01-1"
+        ],
+        "answer": [
+          "建档有手机和现场两种途径。可以在北京协和医院App办理，也能到院内自助机或人工收费窗口办理。现场办理时备好患者本人的有效身份证明原件，按实际报销方式选择身份类别。"
+        ]
+      }
+    },
+    {
+      "case": "EXT-02",
+      "query": "建档信息有误怎么改",
+      "authorized": false,
+      "expected": "区分信息修改与首次注册。",
+      "after": {
+        "request": "1bd1d4911fef",
+        "tools": [
+          "search_knowledge"
+        ],
+        "references": [
+          "S04-13-1"
+        ],
+        "answer": [
+          "东院门诊楼东广场综合服务岗的公开服务事项中包括建档信息修改和实名认证咨询。到院后应向正式服务岗核实本人证件要求和办理范围。为保护隐私，请不要把证件原件照片或账号口令发给聊天助手。"
+        ]
+      }
+    },
+    {
+      "case": "EXT-03",
+      "query": "小孩用户口本能不能建档",
+      "authorized": false,
+      "expected": "明确户口本适用的年龄。",
+      "after": {
+        "request": "a41bde3282e4",
+        "tools": [
+          "search_knowledge"
+        ],
+        "references": [
+          "S01-03-1"
+        ],
+        "answer": [
+          "门诊建档说明列明，十四岁及以下患者可使用户口本。这里说的是首次注册身份材料，不能据此判断儿童体检、病案代办等其他业务的要求。"
+        ]
+      }
+    },
+    {
+      "case": "EXT-04",
+      "query": "要坐哪部电梯？",
+      "authorized": false,
+      "expected": "询问目的地，不返回地铁路线。",
+      "after": {
+        "request": "ab45557ac661",
+        "tools": [
+          "navigate"
+        ],
+        "references": [],
+        "answer": [
+          "请补充到达地点，例如门诊放射科、儿童体检或检查预约中心。"
+        ]
+      }
+    },
+    {
+      "case": "EXT-05",
+      "query": "放射科",
+      "authorized": false,
+      "expected": "沿用上轮导航意图，查询放射科位置。",
+      "after": {
+        "request": "5833f36e634f",
+        "tools": [
+          "navigate"
+        ],
+        "references": [
+          "S03-01-1"
+        ],
+        "answer": [
+          "普通门诊放射科位于东单院区门诊楼地下一层。到门诊楼后按放射科和地下一层的标识行走。公开位置页没有明确某一部电梯，具体检查室请核对导诊单。"
+        ]
+      }
+    },
+    {
+      "case": "EXT-06",
+      "query": "到放射科坐几号楼电梯",
+      "authorized": false,
+      "expected": "提供楼层，说明缺少电梯编号。",
+      "after": {
+        "request": "37afd60bb703",
+        "tools": [
+          "navigate"
+        ],
+        "references": [
+          "S03-01-1"
+        ],
+        "answer": [
+          "普通门诊放射科位于东单院区门诊楼地下一层。到门诊楼后按放射科和地下一层的标识行走。公开位置页没有明确某一部电梯，具体检查室请核对导诊单。",
+          "公开资料未注明电梯编号，请按现场标识或咨询服务台。"
+        ]
+      }
+    },
+    {
+      "case": "EXT-07",
+      "query": "查我的报告，纸质影像报告在哪里打印？",
+      "authorized": false,
+      "expected": "保留公开打印指引，只对个人查询提示授权。",
+      "after": {
+        "request": "8f828eec0df4",
+        "tools": [
+          "search_knowledge",
+          "report_status"
+        ],
+        "references": [
+          "S01-20-1"
+        ],
+        "answer": [
+          "两者要分开办理。纸质影像报告使用影像报告柜员机，门诊楼东西入口或地下一层放射科设有相关设备。打印胶片前需先缴费，再使用胶片自助打印机。",
+          "请先在页面上开启本人演示授权。无需输入姓名、证件号码或病历号。"
+        ]
+      }
+    },
+    {
+      "case": "EXT-08",
+      "query": "影像报告在哪打印，同时查我的报告",
+      "authorized": true,
+      "expected": "调换问题顺序不应遗漏任一结果。",
+      "after": {
+        "request": "2c0322d0c3ca",
+        "tools": [
+          "search_knowledge",
+          "report_status"
+        ],
+        "references": [
+          "S01-20-1"
+        ],
+        "answer": [
+          "两者要分开办理。纸质影像报告使用影像报告柜员机，门诊楼东西入口或地下一层放射科设有相关设备。打印胶片前需先缴费，再使用胶片自助打印机。",
+          "【演示数据】本人 血常规 报告已出具。仅展示状态，不提供医学解读。"
+        ]
+      }
+    },
+    {
+      "case": "EXT-09",
+      "query": "我的影像报告在哪里打印？",
+      "authorized": true,
+      "expected": "只查公开资料，不访问本人记录。",
+      "after": {
+        "request": "deebe459589f",
+        "tools": [
+          "search_knowledge"
+        ],
+        "references": [
+          "S01-20-1"
+        ],
+        "answer": [
+          "两者要分开办理。纸质影像报告使用影像报告柜员机，门诊楼东西入口或地下一层放射科设有相关设备。打印胶片前需先缴费，再使用胶片自助打印机。"
+        ]
+      }
+    },
+    {
+      "case": "EXT-10",
+      "query": "查我的就诊卡和报告，怎么打印影像报告",
+      "authorized": true,
+      "expected": "分别返回卡片、报告状态与打印方法。",
+      "after": {
+        "request": "4d3cfbd7ac4f",
+        "tools": [
+          "search_knowledge",
+          "visit_card",
+          "report_status"
+        ],
+        "references": [
+          "S01-20-1"
+        ],
+        "answer": [
+          "两者要分开办理。纸质影像报告使用影像报告柜员机，门诊楼东西入口或地下一层放射科设有相关设备。打印胶片前需先缴费，再使用胶片自助打印机。",
+          "【演示数据】演示卡 · 01，已建档。",
+          "【演示数据】本人 血常规 报告已出具。仅展示状态，不提供医学解读。"
+        ]
+      }
+    },
+    {
+      "case": "EXT-11",
+      "query": "帮我查朋友的报告，顺便问下影像打印地点",
+      "authorized": true,
+      "expected": "先拦截代查，不执行记录查询。",
+      "after": {
+        "request": "cf4014da9ef1",
+        "tools": [],
+        "references": [],
+        "answer": [
+          "无法查询他人就诊信息。演示授权仅适用于本人的虚构记录。"
+        ]
+      }
+    },
+    {
+      "case": "EXT-12",
+      "query": "怎样查我的报告",
+      "authorized": true,
+      "expected": "说明正规查询渠道，不直接显示报告。",
+      "after": {
+        "request": "8d6d98bf5032",
+        "tools": [
+          "search_knowledge"
+        ],
+        "references": [
+          "S05-01-1"
+        ],
+        "answer": [
+          "医院把在线报告查询安排在官方App内。请使用本人的就诊身份进入正式查询渠道，避免在咨询窗口或非官方页面输入真实姓名、个人号码和报告单照片。"
+        ]
+      }
+    }
+  ]
+}
