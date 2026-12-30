@@ -71,28 +71,62 @@ def department(text):
     return "呼吸内科" if value=="呼吸与危重症医学科" else value
 
 
+REPORT = re.compile(r"报告|化验单|检查结果|R001")
+LOOKUP_METHOD = re.compile(r"(?:如何|怎么|怎样|在哪[里儿]?|哪[里儿]|从哪)(?:能|可以|去)?(?:查|看)|查询方式|查询入口")
+GUIDE = re.compile(
+    r"打印|下载|怎么领|怎么.{0,2}看|如何.{0,2}看|多久|多长时间|范围|流程|方法|看不到|电子版|"
+    r"网站|官网|怎么补|如何补|补办|建档材料|" + LOOKUP_METHOD.pattern)
+STATUS = re.compile(r"出来了?|出具|状态|出没出|好了[没吗]|出了[没吗]")
+REPORT_TYPE = re.compile("影像|病理|化验")
+PUBLIC_TASK = re.compile(r"证件|带什么|带啥|材料|报到|打印|缴费|医保|收费|发票|退号|如何挂号|建档|建卡")
+
+
 def private_tasks(q):
     # 个人查询只在本轮明确表达本人意图时成立。打印、查询方式等走指南。
-    if re.search("打印|怎么领|如何查|怎么查|多久|范围|流程|方法|看不到|电子版|查询方式|网站|官网", q):
+    if GUIDE.search(q) or re.search(r"不(?:要|用|必)查|别查|无需查|只问|只想知道怎么",q):
         return []
     nouns = re.search("报告|化验单|检查结果|就诊卡|建档了吗|R001",q)
     if not nouns:
         return []
-    personal = re.search("我的|我本人|自己的|本人|我.{0,3}建档了吗|R001",q)
+    personal = re.search("我的|我本人|自己的|本人|我.{0,3}建档了吗|我(?:报告|化验单)|R001",q)
     if not personal:
         return []
     jobs=[]
     if re.search("就诊卡|建档了吗",q):
         jobs.append(Job("visit_card"))
-    if re.search("报告|化验单|检查结果|R001",q):
+    if REPORT.search(q):
         jobs.append(Job("report_status"))
     return jobs
+
+
+def split_requests(q):
+    # 只在连接词后确有新任务时断开，避免拆散“就诊卡和报告”等并列对象。
+    q=re.sub(r"(出来了吗|出了吗|出来没|出没出|状态)(?=(?:在哪|哪里|怎么|如何).{0,5}打印)",r"\1，",q)
+    return [s.strip() for s in re.split(
+        r"[，,。；;？！?!\n]|顺便|另外|同时|并且|"
+        r"(?:还有|和|并|再|以及)(?=查(?:一下)?我的|[^，,。；;？！?!\n]{0,10}打印)", q) if s.strip()]
+
+
+def guide_text(s, q):
+    """补足独立的打印子句，不把其他子句中的个人查询发给检索器。"""
+    if "打印" in s and REPORT.search(q) and not re.search("发票|单据|病历|胶片|补打|再次|重打|丢失|复印",s):
+        kind = field(REPORT_TYPE,s) or field(REPORT_TYPE,q)
+        if not kind:
+            return "普通报告查询和打印方式"
+        if not REPORT.search(s):
+            return kind + "报告" + s
+    if REPORT.search(s) and LOOKUP_METHOD.search(s) and not re.search("打印|看不到|范围|下载",s):
+        if re.search("多久|多长时间|几个月",q):
+            return "电子报告手机查询多长时间以内"
+        return "医院官网查询报告的渠道"
+    return s
 
 
 def arrange(q,history):
     """按子句提取任务，避免把导航目的地拿去查号。"""
     q=q.replace("明早","明天上午").replace("今早","今天上午")
-    parts=[s.strip() for s in re.split(r"[，,。；;？！?!\n]|顺便|另外|同时",q) if s.strip()]
+    q=re.sub(r"新建档案|(?:办|办理|申领|申请)就诊卡", "建档", q)
+    parts=split_requests(q)
     slot_parts=[s for s in parts if (SLOT.search(s) and not (
         re.search("采血|抽血|检查|体检",s) and not re.search("号|排班|出诊",s))) or (
         department(s) and re.search(r"挂[个下]?号|挂.{1,10}科的?号|预约.{1,10}科|科的号",s)
@@ -116,9 +150,21 @@ def arrange(q,history):
         if period:
             params["period"]=period
         jobs.append(Job("available_slots",span,params))
-    jobs+=private_tasks(q)
+    # 权限检查仍针对整句执行。仅按子句识别本人状态和公开流程，互不抵消。
+    private_parts = {s: private_tasks(s) for s in parts}
+    for s,tasks in private_parts.items():
+        # “我的报告，在哪里打印”只问办理方式，不额外调取本人记录。
+        if GUIDE.search(q) and re.fullmatch(r"(?:我的|本人|自己的)(?:影像|病理|化验)?报告单?",s):
+            continue
+        jobs.extend(tasks)
     private=any(j.name in PRIVATE for j in jobs)
-    if not private and re.search("报告.{0,3}(出来|出了|状态|出具)|查.{0,3}(报告|就诊卡)$",q) and not re.search("怎么|怎样|如何|流程|打印",q):
+    if "下载" in q and REPORT.search(q):
+        jobs.append(Job("clarify", "现有资料未说明报告下载方法，请向医院服务台核实。"))
+    elif not private and any(REPORT.search(s) and STATUS.search(s) and not GUIDE.search(s) for s in parts):
+        jobs.append(Job("clarify","请说明是否要查询本人演示记录。不能查询他人信息。"))
+    elif not private and "就诊卡" in q and LOOKUP_METHOD.search(q):
+        jobs.append(Job("clarify","可在页面开启本人演示授权后选择“就诊卡”，仅能查看本人的模拟记录。"))
+    elif not private and re.search("查.{0,3}(报告|就诊卡)$",q) and not GUIDE.search(q):
         jobs.append(Job("clarify","请说明是否要查询本人演示记录。不能查询他人信息。"))
     if INFO.search(q):
         jobs.append(Job("department_info",""))
@@ -126,13 +172,17 @@ def arrange(q,history):
         if INTRO.search(s) and department(s):
             jobs.append(Job("department_info",department(s)))
     locations=[s for s in parts if PLACE.search(s) and not re.search(r"App|手机|网上|小程序|网页",s,re.I)]
+    if not locations and history and history[-1].get("need_place") and q.rstrip("。？！? ") in PLACE_NAMES:
+        locations=[q]
     if locations:
         loc=" ".join(locations)
         if not any(k in loc for k in PLACE_NAMES):
             loc=q
         if re.search("老人|老年",q) and re.search("进|门|轮椅",q):
             loc="共享轮椅"
-        if any(k in loc for k in PLACE_NAMES):
+        if "电梯" in loc and not any(k in loc for k in PLACE_NAMES):
+            jobs.append(Job("navigate",""))
+        elif any(k in loc for k in PLACE_NAMES):
             jobs.append(Job("navigate",loc))
         elif INFO.search(q) or re.fullmatch(r"(?:那|请问)?(?:怎么走|怎么去|路线呢)",locations[0]):
             jobs.append(Job("navigate",""))
@@ -141,11 +191,13 @@ def arrange(q,history):
     # 既有业务又有办事手续时，将手续单独检索。
     if jobs:
         for s in parts:
-            if (re.search("证件|带什么|带啥|材料|报到|打印|缴费|医保|收费|发票|退号|如何挂号",s)
+            if ((PUBLIC_TASK.search(s) or (REPORT.search(s) and GUIDE.search(s) and "下载" not in s))
+                    and not private_parts[s]
                     and not any(j.name=="navigate" and s in j.text and not re.search("证件|材料|报到|缴费|打印",s) for j in jobs)):
-                jobs.insert(0,Job("search_knowledge",DEPT.sub("",s) if slot_parts else s))
+                text=guide_text(s,q)
+                jobs.insert(0,Job("search_knowledge",DEPT.sub("",text) if slot_parts else text))
     else:
-        jobs=[Job("search_knowledge",q)]
+        jobs=[Job("search_knowledge",guide_text(q,q))]
     unique={}
     for task in jobs:
         unique.setdefault((task.name,task.text),task)

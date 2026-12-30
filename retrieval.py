@@ -113,6 +113,10 @@ class Index:
             self.collection.delete(ids=list(stale))
 
     def search(self,question,mode="hybrid"):
+        # 在生成查询向量前归一常用说法，避免“建卡”只召回卡片或挂号类文档。
+        if "建卡" in question or "建档" in question:
+            question = re.sub("app", "手机", question.replace("建卡", "建档"), flags=re.I)
+            question = re.sub("在?手机上", "手机", question)
         q=vector(terms(question),self.idf)
         lexical=[sum(w*d.get(t,0) for t,w in q.items()) for d in self.sparse]
         scores=lexical

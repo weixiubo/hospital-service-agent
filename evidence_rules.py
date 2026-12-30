@@ -4,7 +4,7 @@ from retrieval import terms
 
 # 只对索引召回的候选排序，不绑定条目编号。
 SYNONYMS = {"双休日":"周末","交费":"缴费","交过钱":"缴费","结帐":"结账","几点":"时间","第一次":"首次",
-            "商业保险":"商保","缴费窗口":"收费窗口","App":"手机","app":"手机",
+            "商业保险":"商保","缴费窗口":"收费窗口",
             "身份证明":"证件","证件原件":"证件","挂完号":"挂号成功","赶不上":"无法到诊",
             "取号后":"挂号后","何时":"时间","药价":"药品价格","看结果":"查报告",
             "抽血":"采血","寄回家":"邮寄","寄到家":"邮寄","孩子":"儿童","退预约":"退号",
@@ -16,6 +16,7 @@ COMMON = set("医院 门诊 患者 办理 请问 我想 想问 能不 不能 可
 
 
 def normal(t):
+    t=re.sub("app","手机",t,flags=re.I)
     t=re.sub("预约的?号.{0,4}退|号.{0,3}(?:怎么|何时)退","预约退号",t)
     for old,new in SYNONYMS.items():
         t=t.replace(old,new)
@@ -31,6 +32,13 @@ def supported(q,row):
     # 对纯闲聊、无关地点及没有任何实质词重合的短问拒答。
     if not grams(q).intersection(grams(body)):
         return False
+    # 新建档案与更正已有资料共享“建档”“手机”等词，操作不同不能互作依据。
+    if "建档" in q:
+        edit = r"修改|更改|更正|改错|怎么改|有误|信息错|变更|纠正"
+        if "建档" not in body or bool(re.search(edit,q)) != bool(re.search(edit,row["question"])):
+            return False
+    if "电梯" in q and "电梯" not in body:
+        return False
     if re.search("没带|忘带|丢失|遗失",q) and not re.search("没带|忘带|丢失|遗失|补办|补打",body):
         return False
     return True
@@ -44,6 +52,9 @@ def rank(q,rows):
         text=normal(row["text"])
         overlap=len(features & grams(question))/max(1,len(features))
         score=row["score"]+.16*overlap
+        if "建档" in query and re.search("手机|网上|线上|在线",query):
+            if "建档" in question and re.search("手机|线上|网上",text):
+                score += .18
         for tag in TOPICS:
             if tag in query:
                 score+=.08 if tag in question else (.03 if tag in text else -.06)
@@ -55,5 +66,5 @@ def rank(q,rows):
             if tag in query and tag in text:
                 score+=.06
         return round(score,5)
-    return sorted((dict(r,rerank=relevance(r)) for r in rows if supported(q,r)),
+    return sorted((dict(r,rerank=relevance(r)) for r in rows if supported(query,r)),
                   key=lambda r:r["rerank"],reverse=True)

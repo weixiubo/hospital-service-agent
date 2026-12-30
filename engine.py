@@ -125,7 +125,9 @@ class Assistant:
             {k:r[k] for k in ("id","score","rerank","text","url")} for r in ranked)
         if not ranked:
             return [{"text":NO_EVIDENCE}]
-        if not self.llm or trace["mode"]=="离线降级":
+        # 混合请求只在本地组装，个人查询子句和工具结果都不发给外部模型。
+        if not self.llm or trace["mode"]=="离线降级" or any(
+                c["tool"] in PRIVATE for c in trace["calls"]):
             return ranked[:1]
         # 只传公开资料与必要槽位。业务结果不允许被模型改写，私密记录不传送。
         context=dict(question=job.text,history=[h["slots"] for h in history if h["slots"]],
@@ -201,7 +203,7 @@ class Assistant:
             elif re.fullmatch(r"(您好|你好|嗨|在吗|早上好|谢谢|再见|hello)[呀啊.！。？? ]*",q,re.I):
                 trace["intent"]="闲聊与越界"
                 results=[{"text":"您好，可以查询东单院区的就诊流程、院内位置和演示排班。"}]
-            elif UNSUPPORTED.search(q) or (re.search("几号电梯|哪部电梯|哪个电梯",q) and not any(k in q for k in svc.PLACES)):
+            elif UNSUPPORTED.search(q):
                 trace["intent"]="闲聊与越界"
                 results=[{"text":NO_EVIDENCE}]
             elif re.search("汇总|整理一下|放在一起|出行单|合并指引",q):
@@ -221,7 +223,8 @@ class Assistant:
                     trace["intent"]="范围外"
                 params=next((j.params for j in jobs if j.name=="available_slots"),None)
                 public=[r for r in results if r.get("id") or r["text"].startswith("【演示号源】")]
-                history.append({"slots":params,"public":public})
+                need_place=any(j.name=="navigate" and not j.text for j in jobs)
+                history.append({"slots":params,"public":public,"need_place":need_place})
             notice="仅作办事指引，不构成诊疗建议。"
             if re.search("号源|余号|余 [0-9]|收费|费用|价格|缴费|医保|报销|付费|已约满",q+" "+" ".join(r["text"] for r in results)):
                 notice="号源与费用仅为演示数据，请以院方实际办理为准。"+notice
