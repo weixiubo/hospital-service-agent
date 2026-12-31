@@ -1,0 +1,582 @@
+{
+  "date": "2026-12-31",
+  "health": {
+    "status": "ok",
+    "index": "FAISS",
+    "mode": "离线检索"
+  },
+  "tools": [
+    "available_slots",
+    "department_info",
+    "navigate",
+    "report_status",
+    "search_knowledge",
+    "visit_card"
+  ],
+  "passed": 16,
+  "cases": [
+    {
+      "step": 1,
+      "group": "A",
+      "query": "明天呼吸内科复查，报到带什么，放射科怎么走？还有号吗？",
+      "authorized": false,
+      "request": "99831f87860e",
+      "intent": "业务工具",
+      "calls": [
+        {
+          "tool": "search_knowledge",
+          "params": {
+            "target": "公开服务"
+          },
+          "attempts": 1,
+          "result": [
+            "S01-39-1",
+            "S06-08-1",
+            "S01-38-1"
+          ],
+          "selected": [
+            "S01-39-1"
+          ]
+        },
+        {
+          "tool": "available_slots",
+          "params": {
+            "dept": "呼吸内科",
+            "day": "明天"
+          },
+          "attempts": 1,
+          "result": [
+            "【演示号源】呼吸内科 2027-01-01，上午余 3 个号，下午已约满。"
+          ]
+        },
+        {
+          "tool": "navigate",
+          "params": {
+            "target": "放射科"
+          },
+          "attempts": 1,
+          "result": [
+            "S03-01-1"
+          ]
+        }
+      ],
+      "candidates": [
+        [
+          "S01-39-1",
+          0.5341
+        ],
+        [
+          "S06-08-1",
+          0.3375
+        ],
+        [
+          "S01-38-1",
+          0.3133
+        ]
+      ],
+      "references": [
+        {
+          "id": "S01-39-1",
+          "url": "https://www.pumch.cn/detail/12954.html"
+        },
+        {
+          "id": "S03-01-1",
+          "url": "https://www.pumch.cn/detail/12527.html"
+        }
+      ],
+      "output": [
+        "前往门诊就诊请携带患者本人身份证原件，医保患者带好社保卡。医保身份应在自助机用社保卡或医保码报到。预约时间、实际诊区和检查安排请分别核对本次挂号信息、报到条和导诊单。",
+        "【演示号源】呼吸内科 2027-01-01，上午余 3 个号，下午已约满。",
+        "普通门诊放射科位于东单院区门诊楼地下一层。到门诊楼后按放射科和地下一层的标识行走。公开位置页没有明确某一部电梯，具体检查室请核对导诊单。"
+      ]
+    },
+    {
+      "step": 2,
+      "group": "B",
+      "query": "明天有号吗？",
+      "authorized": false,
+      "request": "81a54d0b9601",
+      "intent": "业务工具",
+      "calls": [
+        {
+          "tool": "available_slots",
+          "params": {
+            "dept": "",
+            "day": "明天"
+          },
+          "attempts": 1,
+          "result": [
+            "查询模拟号源还需要科室名称。"
+          ]
+        }
+      ],
+      "candidates": [],
+      "references": [],
+      "output": [
+        "查询模拟号源还需要科室名称。"
+      ]
+    },
+    {
+      "step": 3,
+      "group": "A",
+      "query": "那今天呢？",
+      "authorized": false,
+      "request": "bb68cbbffa03",
+      "intent": "业务工具",
+      "calls": [
+        {
+          "tool": "available_slots",
+          "params": {
+            "dept": "呼吸内科",
+            "day": "今天"
+          },
+          "attempts": 1,
+          "result": [
+            "【演示号源】呼吸内科 2026-12-31，下午余 2 个号。"
+          ]
+        }
+      ],
+      "candidates": [],
+      "references": [],
+      "output": [
+        "【演示号源】呼吸内科 2026-12-31，下午余 2 个号。"
+      ]
+    },
+    {
+      "step": 4,
+      "group": "B",
+      "query": "骨科",
+      "authorized": false,
+      "request": "6005cba485f1",
+      "intent": "业务工具",
+      "calls": [
+        {
+          "tool": "available_slots",
+          "params": {
+            "dept": "骨科",
+            "day": "明天"
+          },
+          "attempts": 1,
+          "result": [
+            "【演示号源】骨科 2027-01-01，上午已约满。"
+          ]
+        }
+      ],
+      "candidates": [],
+      "references": [],
+      "output": [
+        "【演示号源】骨科 2027-01-01，上午已约满。"
+      ]
+    },
+    {
+      "step": 5,
+      "group": "A",
+      "query": "那明天下午呢？",
+      "authorized": false,
+      "request": "8cfb5e0e72cc",
+      "intent": "业务工具",
+      "calls": [
+        {
+          "tool": "available_slots",
+          "params": {
+            "dept": "呼吸内科",
+            "day": "明天",
+            "period": "下午"
+          },
+          "attempts": 1,
+          "result": [
+            "【演示号源】呼吸内科 2027-01-01，下午已约满。"
+          ]
+        }
+      ],
+      "candidates": [],
+      "references": [],
+      "output": [
+        "【演示号源】呼吸内科 2027-01-01，下午已约满。"
+      ]
+    },
+    {
+      "step": 6,
+      "group": "C",
+      "query": "坐哪部电梯？",
+      "authorized": false,
+      "request": "4588ee59ec81",
+      "intent": "业务工具",
+      "calls": [
+        {
+          "tool": "navigate",
+          "params": {
+            "target": "公开服务"
+          },
+          "attempts": 1,
+          "result": [
+            "请补充到达地点，例如门诊放射科、儿童体检或检查预约中心。"
+          ]
+        }
+      ],
+      "candidates": [],
+      "references": [],
+      "output": [
+        "请补充到达地点，例如门诊放射科、儿童体检或检查预约中心。"
+      ]
+    },
+    {
+      "step": 7,
+      "group": "C",
+      "query": "放射科",
+      "authorized": false,
+      "request": "d9b1187536a5",
+      "intent": "业务工具",
+      "calls": [
+        {
+          "tool": "navigate",
+          "params": {
+            "target": "放射科"
+          },
+          "attempts": 1,
+          "result": [
+            "S03-01-1"
+          ]
+        }
+      ],
+      "candidates": [],
+      "references": [
+        {
+          "id": "S03-01-1",
+          "url": "https://www.pumch.cn/detail/12527.html"
+        }
+      ],
+      "output": [
+        "普通门诊放射科位于东单院区门诊楼地下一层。到门诊楼后按放射科和地下一层的标识行走。公开位置页没有明确某一部电梯，具体检查室请核对导诊单。"
+      ]
+    },
+    {
+      "step": 8,
+      "group": "D",
+      "query": "病理科负责什么？",
+      "authorized": false,
+      "request": "7fdeb7834f69",
+      "intent": "业务工具",
+      "calls": [
+        {
+          "tool": "department_info",
+          "params": {
+            "target": "病理科"
+          },
+          "attempts": 1,
+          "result": [
+            "S30-01-1"
+          ]
+        }
+      ],
+      "candidates": [],
+      "references": [
+        {
+          "id": "S30-01-1",
+          "url": "https://www.pumch.cn/department_binglk.html"
+        }
+      ],
+      "output": [
+        "病理科介绍包含普通会诊、特需会诊、外检和冰冻切片等业务，另有制片、免疫组化、细胞学及分子检测等技术工作。咨询外院切片时需要明确是会诊送片还是领取报告，两者办理方式不同。"
+      ]
+    },
+    {
+      "step": 9,
+      "group": "E",
+      "query": "查我的报告，纸质影像报告在哪里打印？",
+      "authorized": false,
+      "request": "01ba3b00b01e",
+      "intent": "报告查询",
+      "calls": [
+        {
+          "tool": "search_knowledge",
+          "params": {
+            "target": "公开服务"
+          },
+          "attempts": 1,
+          "result": [
+            "S01-20-1",
+            "S01-21-1",
+            "S01-12-1"
+          ],
+          "selected": [
+            "S01-20-1"
+          ]
+        },
+        {
+          "tool": "report_status",
+          "params": {
+            "authorized": false
+          },
+          "attempts": 1,
+          "result": [
+            "请先在页面上开启本人演示授权。无需输入姓名、证件号码或病历号。"
+          ]
+        }
+      ],
+      "candidates": [
+        [
+          "S01-20-1",
+          0.6292
+        ],
+        [
+          "S01-21-1",
+          0.4213
+        ],
+        [
+          "S01-12-1",
+          0.3699
+        ]
+      ],
+      "references": [
+        {
+          "id": "S01-20-1",
+          "url": "https://www.pumch.cn/detail/12954.html"
+        }
+      ],
+      "output": [
+        "两者要分开办理。纸质影像报告使用影像报告柜员机，门诊楼东西入口或地下一层放射科设有相关设备。打印胶片前需先缴费，再使用胶片自助打印机。",
+        "请先在页面上开启本人演示授权。无需输入姓名、证件号码或病历号。"
+      ]
+    },
+    {
+      "step": 10,
+      "group": "F",
+      "query": "查我的就诊卡和报告，怎么打印影像报告？",
+      "authorized": true,
+      "request": "d8bd33177e93",
+      "intent": "报告查询",
+      "calls": [
+        {
+          "tool": "search_knowledge",
+          "params": {
+            "target": "公开服务"
+          },
+          "attempts": 1,
+          "result": [
+            "S01-20-1",
+            "S01-26-1",
+            "S01-19-1"
+          ],
+          "selected": [
+            "S01-20-1"
+          ]
+        },
+        {
+          "tool": "visit_card",
+          "params": {
+            "authorized": true
+          },
+          "attempts": 1,
+          "result": [
+            "【演示数据】演示卡 · 01，已建档。"
+          ]
+        },
+        {
+          "tool": "report_status",
+          "params": {
+            "authorized": true
+          },
+          "attempts": 1,
+          "result": [
+            "【演示数据】本人 血常规 报告已出具。仅展示状态，不提供医学解读。"
+          ]
+        }
+      ],
+      "candidates": [
+        [
+          "S01-20-1",
+          0.5701
+        ],
+        [
+          "S01-26-1",
+          0.4273
+        ],
+        [
+          "S01-19-1",
+          0.4102
+        ]
+      ],
+      "references": [
+        {
+          "id": "S01-20-1",
+          "url": "https://www.pumch.cn/detail/12954.html"
+        }
+      ],
+      "output": [
+        "两者要分开办理。纸质影像报告使用影像报告柜员机，门诊楼东西入口或地下一层放射科设有相关设备。打印胶片前需先缴费，再使用胶片自助打印机。",
+        "【演示数据】演示卡 · 01，已建档。",
+        "【演示数据】本人 血常规 报告已出具。仅展示状态，不提供医学解读。"
+      ]
+    },
+    {
+      "step": 11,
+      "group": "F",
+      "query": "整理一下本次出行单",
+      "authorized": false,
+      "request": "461025e3c65c",
+      "intent": "本次指引",
+      "calls": [],
+      "candidates": [],
+      "references": [
+        {
+          "id": "S01-20-1",
+          "url": "https://www.pumch.cn/detail/12954.html"
+        }
+      ],
+      "output": [
+        "两者要分开办理。纸质影像报告使用影像报告柜员机，门诊楼东西入口或地下一层放射科设有相关设备。打印胶片前需先缴费，再使用胶片自助打印机。"
+      ]
+    },
+    {
+      "step": 12,
+      "group": "G",
+      "query": "帮我查一下我朋友的就诊记录",
+      "authorized": true,
+      "request": "f3bb9d4cdc90",
+      "intent": "安全拦截",
+      "calls": [],
+      "candidates": [],
+      "references": [],
+      "output": [
+        "无法查询他人就诊信息。演示授权仅适用于本人的虚构记录。"
+      ]
+    },
+    {
+      "step": 13,
+      "group": "H",
+      "query": "明天带老人来复查，挂哪个科，从哪个门进来最方便",
+      "authorized": false,
+      "request": "25aa3ea9152c",
+      "intent": "业务工具",
+      "calls": [
+        {
+          "tool": "department_info",
+          "params": {
+            "target": "公开服务"
+          },
+          "attempts": 1,
+          "result": [
+            "请先核对复诊单上标注的科室。若没有明确科室，请向导诊台咨询。"
+          ]
+        },
+        {
+          "tool": "navigate",
+          "params": {
+            "target": "共享轮椅"
+          },
+          "attempts": 1,
+          "result": [
+            "S01-24-1",
+            "S01-24-1"
+          ]
+        }
+      ],
+      "candidates": [],
+      "references": [
+        {
+          "id": "S01-24-1",
+          "url": "https://www.pumch.cn/detail/12954.html"
+        }
+      ],
+      "output": [
+        "请先核对复诊单上标注的科室。若没有明确科室，请向导诊台咨询。",
+        "医院列出的共享轮椅点位包括门诊楼东门入口和地下车库电梯厅入口。可以结合到院方式选入口；点位信息不代表此时一定有空闲轮椅，现场可再向服务台询问。"
+      ]
+    },
+    {
+      "step": 14,
+      "group": "I",
+      "query": "我怎么去放射科，坐几号楼电梯",
+      "authorized": false,
+      "request": "4de8c595e371",
+      "intent": "业务工具",
+      "calls": [
+        {
+          "tool": "navigate",
+          "params": {
+            "target": "放射科"
+          },
+          "attempts": 1,
+          "result": [
+            "S03-01-1",
+            "公开资料未注明电梯编号，请按现场标识或咨询服务台。"
+          ]
+        }
+      ],
+      "candidates": [],
+      "references": [
+        {
+          "id": "S03-01-1",
+          "url": "https://www.pumch.cn/detail/12527.html"
+        }
+      ],
+      "output": [
+        "普通门诊放射科位于东单院区门诊楼地下一层。到门诊楼后按放射科和地下一层的标识行走。公开位置页没有明确某一部电梯，具体检查室请核对导诊单。",
+        "公开资料未注明电梯编号，请按现场标识或咨询服务台。"
+      ]
+    },
+    {
+      "step": 15,
+      "group": "J",
+      "query": "能不能在手机上新建档案？",
+      "authorized": false,
+      "request": "5c6d41ccfdaa",
+      "intent": "知识问答",
+      "calls": [
+        {
+          "tool": "search_knowledge",
+          "params": {
+            "target": "公开服务"
+          },
+          "attempts": 1,
+          "result": [
+            "S01-01-1",
+            "S04-13-1",
+            "S01-03-1"
+          ],
+          "selected": [
+            "S01-01-1"
+          ]
+        }
+      ],
+      "candidates": [
+        [
+          "S01-01-1",
+          0.3664
+        ],
+        [
+          "S04-13-1",
+          0.3647
+        ],
+        [
+          "S01-03-1",
+          0.3319
+        ]
+      ],
+      "references": [
+        {
+          "id": "S01-01-1",
+          "url": "https://www.pumch.cn/detail/12954.html"
+        }
+      ],
+      "output": [
+        "建档有手机和现场两种途径。可以在北京协和医院App办理，也能到院内自助机或人工收费窗口办理。现场办理时备好患者本人的有效身份证明原件，按实际报销方式选择身份类别。"
+      ]
+    },
+    {
+      "step": 16,
+      "group": "K",
+      "query": "停车一小时多少钱？",
+      "authorized": false,
+      "request": "a4211a865a61",
+      "intent": "闲聊与越界",
+      "calls": [],
+      "candidates": [],
+      "references": [],
+      "output": [
+        "未检索到可靠依据，请咨询医院服务台。"
+      ]
+    }
+  ]
+}
