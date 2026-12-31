@@ -10,7 +10,6 @@ ROOT = Path(__file__).resolve().parent
 STATE = Path(os.getenv("STATE_DIR", ROOT / "state"))
 STATE.mkdir(exist_ok=True)
 HOST = "https://www.pumch.cn"
-DOCS = {row[0]: row[1:] for row in json.loads((ROOT/"data/guide.json").read_text("utf-8"))}
 
 
 def terms(s):

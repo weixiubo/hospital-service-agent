@@ -18,7 +18,7 @@ DATA = ROOT / "data"
 def create_index(folder):
     """从四种资料重新解析，生成投影，在隔离目录中写入并重新载入 FAISS。"""
     shutil.copytree(DATA / "documents", folder / "data" / "documents")
-    for rel in ["data/guide.json", "data/sources.csv", "ingest.py", "retrieval.py", "prepare_lsa.py"]:
+    for rel in ["data/sources.csv", "ingest.py", "retrieval.py", "prepare_lsa.py"]:
         shutil.copy2(ROOT / rel, folder / rel)
     env = dict(os.environ, STATE_DIR="state", USE_FAISS="1", PYTHONUTF8="1",
                OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
